@@ -85,6 +85,8 @@ async function host(t, packaged = false) {
   const originalRequire = loaded.require.bind(loaded);
   loaded.require = name => {
     if (name === "electron") return fake;
+    if (name === "./tray-host.js") return { trayHostAvailable: () => true };
+    if (name === "./startup.js") return { createStartupManager: () => ({ supported: false }) };
     if (name === "./local-api.js") return { startLocalApi: async () => ({ closeSync() {} }) };
     if (name === "./ai.js") return { createAiService: () => ({ testConfig: config => { tested = config; return { model: config.model, elapsedMs: 4 }; } }) };
     if (name === "./reminder-sound.js") return { ...audio, createReminderSound: () => audio.createReminderSound({ platform: "win32", run: (program, args, _options, done) => { calls.push({ program, args }); done(null); } }) };

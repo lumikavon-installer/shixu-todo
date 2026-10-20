@@ -20,7 +20,7 @@ async function fixture(t, handler = (request, socket) => send(socket, ok(request
   const token = `private-${randomUUID()}`;
   const discovery = path.join(directory, 'automation.json');
   const tokenFile = path.join(directory, 'auth.txt');
-  const config = { protocolVersion: 1, transport: process.platform === 'win32' ? 'pipe' : 'unix', endpoint, pid: process.pid, token, version: '0.0.1' };
+  const config = { protocolVersion: 1, transport: process.platform === 'win32' ? 'pipe' : 'unix', endpoint, pid: process.pid, token, version: '0.0.2' };
   await writeFile(discovery, JSON.stringify(config), { mode: 0o600 });
   await writeFile(tokenFile, `${token}\n`, { mode: 0o600 });
   const requests = [];
@@ -135,7 +135,7 @@ test('task and schedule CRUD send frozen fields and expectedRevision; completion
   const f = await fixture(t, (request, socket) => {
     const [kind, operation] = request.method.split('.');
     const p = request.params;
-    if (request.method === 'system.ping') return send(socket, ok(request, { version: '0.0.1' }, revision));
+    if (request.method === 'system.ping') return send(socket, ok(request, { version: '0.0.2' }, revision));
     if (operation === 'list') return send(socket, ok(request, { items: [...records.values()], total: records.size }, revision));
     if (operation === 'get') return send(socket, ok(request, records.get(p.id), revision));
     if (p.expectedRevision !== revision) return send(socket, { id: request.id, ok: false, error: { code: 'CONFLICT', message: '版本冲突' }, revision });

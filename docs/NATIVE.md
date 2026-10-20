@@ -9,7 +9,9 @@
 - 默认关闭到托盘。托盘创建失败时改为最小化到任务栏；Linux 还检查 StatusNotifier 宿主，缺少托盘扩展时不把唯一窗口隐藏。关闭到托盘可在设置取消。
 - 退出先发出 `quit-requested`，由前端等待保存队列并处理未提交编辑，然后调用 `quit_app`。反复点击关闭或退出不会强制绕过保存确认。
 - 保存窗口大小、位置、最大化状态。位置恢复使用已连接显示器的工作区域；监视器移除、负坐标布局、越界与超大尺寸均有纯逻辑测试。拖动/缩放用单一工作线程去抖，关闭、隐藏和退出时立即保存。
-- 不包含开机启动、账号、云同步或遥测；业务网络请求仅用于用户主动发送的 AI 聊天。原生提醒通过系统通知与页面提醒投递。WebView2 自身更新由系统与 Microsoft 的配置管理。`startAtLogin` 固定为 false，尝试启用会明确报错。
+- 设置支持「开机自启动」：登录当前系统用户后自动运行拾序。Windows 使用当前用户启动项，macOS 使用系统登录项（Tauri 使用 LaunchAgent），Linux 使用 XDG autostart。更改系统注册后才提交设置，提交失败会回滚；应用启动和读取设置只查询系统状态，尊重用户在系统设置中关闭的启动项。
+- 设置支持「静默启动」：独立于开机自启动，下次启动时保持主窗口隐藏并驻留托盘，提醒与本地自动化接口继续运行；托盘、全局快捷键或再次打开应用可唤回。托盘不可用时显示主窗口。首次唤回前不恢复最大化、不覆盖已保存的窗口位置，避免静默启动时闪出窗口。旧设置缺少这两个字段时均默认关闭；浏览器预览禁用这两个开关。
+- 不包含账号、云同步或遥测；业务网络请求仅用于用户主动发送的 AI 聊天。原生提醒通过系统通知与页面提醒投递。WebView2 自身更新由系统与 Microsoft 的配置管理。
 
 ## 本地数据与恢复
 
@@ -21,7 +23,7 @@
 | --- | --- |
 | `state.json` | 当前项目与任务 |
 | `state.backup.json` | 上一次有效状态 |
-| `settings.json` | 全局快捷键与关闭方式 |
+| `settings.json` | 全局快捷键、关闭方式、启动偏好与提醒声音 |
 | `geometry.json` | 窗口恢复数据 |
 | `state.corrupt.json` 等隔离文件 | 恢复前保留的原始不可读数据 |
 
@@ -57,7 +59,7 @@
 | `ai_chat` | `{messages,context}` | `{reply,actions}`，仅返回建议，不直接改写任务 |
 | `window_toggle_devtools` | 无 | 开发模式切换工具并返回打开状态；生产模式拒绝 |
 
-`runtime` 包含 `trayAvailable`、`shortcutRegistered`、`storageWritable` 和 `warnings`。运行中错误通过 `native-warning` 发出。托盘新建发出 `new-task`，退出请求发出 `quit-requested`。原生导出路径由操作系统对话框返回，网页不能指定路径。
+`runtime` 包含 `trayAvailable`、`shortcutRegistered`、`startAtLoginAvailable`、`storageWritable` 和 `warnings`。运行中错误通过 `native-warning` 发出。托盘新建发出 `new-task`，退出请求发出 `quit-requested`。原生导出路径由操作系统对话框返回，网页不能指定路径。
 
 runtime 还包含 devMode。提醒事件 reminder 共同包含 id/title/kind；时间字段在 Tauri 为 at、Electron 为 dueAt。调度读取成功提交的状态，隐藏到托盘仍继续；仅补发最近 24 小时错过的提醒。去重记录先落盘后投递，因此重启不会重复相同提醒；落盘后、投递前崩溃可能漏发。Tauri 使用 reminders-ledger.json，Electron 使用 reminders.ledger.json，两宿主的应用数据目录独立。
 

@@ -57,10 +57,14 @@ const providerResponse = (result) => new Response(JSON.stringify({ choices: [{ m
 
 // Executes the real CJS host with a fake Electron runtime and temporary userData.
 // No BrowserWindow, home config read, notification or network request is real.
-async function host(t, { initial, backup, packaged = false, argv = ["node", "main", "--dev"] } = {}) {
+async function host(t, { initial, backup, packaged = false, argv = ["node", "main", "--dev"], settings, geometry, trayFailure = false, trayHost = true, startupEnabled = false, startupFailure = false } = {}) {
   const directory = temporary(t);
   if (initial !== undefined) fs.writeFileSync(path.join(directory, "state.json"), initial);
   if (backup !== undefined) fs.writeFileSync(path.join(directory, "state.backup.json"), backup);
+  if (settings) fs.writeFileSync(path.join(directory, "settings.json"), JSON.stringify(settings));
+  if (geometry) fs.writeFileSync(path.join(directory, "geometry.json"), JSON.stringify(geometry));
+  const startupCalls = [];
+  let loginEnabled = startupEnabled;
   const handlers = new Map();
   const app = new EventEmitter();
   Object.assign(app, { isPackaged: packaged, requestSingleInstanceLock: () => true,
@@ -103,7 +107,10 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
     maximize() { this.maximized = true; this.emit("maximize"); }
     unmaximize() { this.maximized = false; this.emit("unmaximize"); }
   }
-  class Tray extends EventEmitter { setToolTip() {} setContextMenu() {} }
+  class Tray extends EventEmitter {
+    constructor() { super(); if (trayFailure) throw new Error("QA tray unavailable"); }
+    setToolTip() {} setContextMenu() {}
+  }
   class Notification extends EventEmitter {
     static isSupported() { return true; }
     constructor(options) { super(); this.options = options; }
@@ -118,12 +125,15 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
     Menu: { buildFromTemplate: value => value }, ipcMain: { handle: (name, fn) => handlers.set(name, fn) },
     globalShortcut: { register: () => true, unregister() {}, unregisterAll() {} },
     nativeImage: { createFromPath: () => image, createEmpty: () => image } };
+  const startup = { supported: true, snapshot: () => ({ enabled: loginEnabled }),
+    setEnabled(enabled) { startupCalls.push(enabled); loginEnabled = enabled; if (startupFailure) throw new Error("QA startup permission denied"); },
+    restore(previous) { startupCalls.push(previous.enabled); loginEnabled = previous.enabled; } };
   const mainPath = path.join(projectRoot, "electron", "main.js");
   const loaded = new Module(mainPath);
   loaded.filename = mainPath;
   loaded.paths = Module._nodeModulePaths(path.dirname(mainPath));
   const originalRequire = loaded.require.bind(loaded);
-  loaded.require = name => name === "electron" ? fake : name === "./local-api.js" ? { startLocalApi: async () => ({ closeSync() {} }) } : originalRequire(name);
+  loaded.require = name => name === "electron" ? fake : name === "./tray-host.js" ? { trayHostAvailable: () => trayHost } : name === "./startup.js" ? { createStartupManager: () => startup } : name === "./local-api.js" ? { startLocalApi: async () => ({ closeSync() {} }) } : originalRequire(name);
   const previousArgv = process.argv;
   process.argv = argv;
   try { loaded._compile(fs.readFileSync(mainPath, "utf8"), mainPath); }
@@ -135,8 +145,71 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
   const event = () => ({ sender: window.webContents, senderFrame: window.webContents.mainFrame });
   const invoke = (name, args = {}, sender = event()) => handlers.get(name)(sender, args);
   t.after(() => invoke("quit_app"));
-  return { directory, window, app, handlers, event, invoke, screen, notifications, dialog };
+  return { directory, window, app, handlers, event, invoke, screen, notifications, dialog, startupCalls, fake, setSystemStartup: enabled => { loginEnabled = enabled; } };
 }
+
+test("startup settings default safely, persist both switches, and reflect OS changes without re-enabling them", async t => {
+  const h = await host(t);
+  const initial = h.invoke("load_state").settings;
+  assert.equal(initial.startAtLogin, false);
+  assert.equal(initial.silentStart, false);
+  assert.deepEqual(h.startupCalls, []);
+  const settings = h.invoke("update_settings", { settings: { ...initial, startAtLogin: true, silentStart: true } });
+  assert.deepEqual(h.startupCalls, [true]);
+  assert.equal(settings.startAtLogin, true);
+  assert.equal(settings.silentStart, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(h.directory, "settings.json"))), settings);
+  assert.equal(h.window.visible, false, "saving a startup preference must not reveal or hide the current window");
+  h.setSystemStartup(false);
+  const unrelated = h.invoke("update_settings", { settings: { ...settings, reminderSound: "gentle" } });
+  assert.equal(unrelated.startAtLogin, false);
+  assert.deepEqual(h.startupCalls, [true], "unrelated settings must preserve external startup changes");
+  assert.equal(h.invoke("load_state").settings.startAtLogin, false);
+  assert.deepEqual(h.startupCalls, [true], "reading status must not overwrite system settings");
+  h.invoke("update_settings", { settings: { ...settings, startAtLogin: true } });
+  h.invoke("update_settings", { settings: { ...settings, startAtLogin: false, silentStart: false } });
+  assert.deepEqual(h.startupCalls, [true, true, false]);
+});
+
+test("silent startup never shows/maximizes the initial window and preserves geometry until explicitly revealed", async t => {
+  const geometry = { x: 50, y: 50, width: 1000, height: 800, maximized: true };
+  const h = await host(t, { settings: { silentStart: true }, geometry });
+  h.window.emit("ready-to-show");
+  assert.equal(h.window.visible, false);
+  assert.equal(h.window.maximized, false);
+  assert.equal(h.invoke("load_state").runtime.trayAvailable, true);
+  h.invoke("quit_app");
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(h.directory, "geometry.json"))), geometry);
+  h.app.emit("second-instance");
+  assert.equal(h.window.visible, true);
+  assert.equal(h.window.maximized, true);
+});
+
+test("normal and tray-unavailable launches remain visible, including when silent startup was enabled", async t => {
+  for (const options of [{}, { settings: { silentStart: true }, trayFailure: true }, { settings: { silentStart: true }, trayHost: false }]) {
+    const h = await host(t, options);
+    h.window.emit("ready-to-show");
+    assert.equal(h.window.visible, true);
+    if (options.trayFailure) assert.match(h.invoke("load_state").runtime.warnings.join(" "), /托盘不可用/);
+  }
+});
+
+test("startup errors and disk errors roll back OS registration and replacement shortcuts", async t => {
+  for (const failure of ["startup", "disk"]) {
+    const h = await host(t, { startupFailure: failure === "startup" });
+    const before = h.invoke("load_state").settings;
+    const bindings = new Set(["Alt+M"]);
+    h.fake.globalShortcut.register = accelerator => { bindings.add(accelerator); return true; };
+    h.fake.globalShortcut.unregister = accelerator => bindings.delete(accelerator);
+    if (failure === "disk") fs.mkdirSync(path.join(h.directory, "settings.json"));
+    assert.throws(() => h.invoke("update_settings", { settings: { ...before,
+      globalShortcut: "Ctrl+Shift+Space", startAtLogin: true, silentStart: true } }), /无法保存设置/);
+    assert.deepEqual(h.startupCalls, [true, false]);
+    assert.deepEqual(h.invoke("load_state").settings, before);
+    assert.deepEqual([...bindings], ["Alt+M"]);
+    if (failure === "startup") assert.equal(fs.existsSync(path.join(h.directory, "settings.json")), false);
+  }
+});
 
 test("CJS host/preload run beneath the ESM root and preload allowlists commands/events", async () => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(projectRoot, "electron", "package.json"))).type, "commonjs");

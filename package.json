@@ -1,6 +1,6 @@
 {
   "name": "shixu-todo",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "description": "拾序 · 轻盈、本地优先的桌面任务清单",

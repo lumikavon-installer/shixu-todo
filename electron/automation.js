@@ -13,7 +13,7 @@ function recordId(value) {
   if (typeof value !== 'string' || !value.trim() || value.length > 128 || /[\u0000-\u001f]/.test(value)) fail('INVALID_PARAMS', '需要有效的记录 id。');
 }
 
-function createAutomationService({ model, getState, getRevision, saveState, isWritable = () => true, statistics, now = () => new Date(), version = '0.0.1' }) {
+function createAutomationService({ model, getState, getRevision, saveState, isWritable = () => true, statistics, now = () => new Date(), version = '0.0.2' }) {
   const taskFields = ['title', 'project', 'priority', 'date', 'time', 'notes', 'reminderAt'];
   const scheduleFields = ['title', 'start', 'end', 'notes', 'reminderMinutes'];
   function snapshot() {

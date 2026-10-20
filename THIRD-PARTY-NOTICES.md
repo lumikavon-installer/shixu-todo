@@ -7,3 +7,5 @@ The application uses Tauri, its Rust dependencies and JavaScript API/CLI; Vite a
 No external CDN typefaces, remote images or stock image library are used. The UI uses system fonts and inline SVG line icons from the supplied prototype; Monaco ships its own editor styles and icons. The application icon is a newly drawn implementation of the supplied 拾序 mark.
 
 The text editor uses Microsoft Monaco Editor (MIT), with marked (MIT) and DOMPurify (MPL-2.0 OR Apache-2.0). The Electron configuration reader uses yaml (ISC). Native AI and notifications use reqwest, serde_yaml and tauri-plugin-notification and their transitive dependencies. Their upstream license files/metadata are provided by the dependency packages; resolved versions remain recorded in the lockfiles.
+
+Tauri startup integration additionally uses tauri-plugin-autostart 2.7.0 (Apache-2.0 OR MIT) and auto-launch 0.6.0 (MIT) on macOS, and windows-registry 0.6.1 (MIT OR Apache-2.0) on Windows. Their versions and transitive dependencies are pinned in `src-tauri/Cargo.lock`; the Electron host uses its existing native login-item APIs and Node.js filesystem APIs.

@@ -34,7 +34,7 @@ try {
   await expect(page.locator('#newTask')).toBeEnabled();
   await expect.poll(async () => access(discovery).then(() => true, () => false)).toBe(true);
   const pong = await call('system.ping');
-  expect(pong.ok).toBe(true); expect(pong.result.version).toBe('0.0.1');
+  expect(pong.ok).toBe(true); expect(pong.result.version).toBe('0.0.2');
   const actualProfile = await desktop.evaluate(({ app }) => app.getPath('userData'));
   expect(path.resolve(actualProfile)).toBe(path.resolve(profile));
   checks.push('Application starts a discoverable authenticated local endpoint in an isolated profile');

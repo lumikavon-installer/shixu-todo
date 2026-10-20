@@ -42,7 +42,7 @@ test('local API authenticates, discovers a local endpoint and never echoes crede
   const descriptor = JSON.parse(fs.readFileSync(api.server.discoveryPath, 'utf8'));
   assert.equal(descriptor.protocolVersion, 1);
   assert.equal(descriptor.transport, process.platform === 'win32' ? 'pipe' : 'unix');
-  assert.equal(descriptor.version, '0.0.1');
+  assert.equal(descriptor.version, '0.0.2');
   const pong = await api.request('system.ping');
   assert.equal(pong.ok, true); assert.equal(pong.revision, 0);
   assert.equal(pong.result.writable, true);

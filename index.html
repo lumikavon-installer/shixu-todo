@@ -53,13 +53,20 @@
   <div class="settings-tabs" role="tablist" aria-label="设置类别"><button type="button" role="tab" id="settingsGeneralTab" data-settings-tab="general" aria-controls="settingsGeneralPanel" aria-selected="true">通用与备份</button><button type="button" role="tab" id="settingsAiTab" data-settings-tab="ai" aria-controls="settingsAiPanel" aria-selected="false" tabindex="-1">OpenAI Compatible</button></div>
   <section id="settingsGeneralPanel" class="settings-panel" role="tabpanel" aria-labelledby="settingsGeneralTab"><form id="settingsForm">
     <div class="dialog-body">
-      <section class="settings-section"><h3>桌面体验</h3><p class="muted settings-copy" id="nativeStatus"></p><div class="field"><label for="globalShortcut">唤出 / 隐藏窗口</label><input id="globalShortcut" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Alt+M"><p class="field-hint">例如 Alt+M 或 Ctrl+Shift+Space；冲突时会保留原来的快捷键。</p></div><label class="settings-toggle"><span><strong>关闭时收进系统托盘</strong><small>继续保留拾序，可从托盘或全局快捷键唤回。</small></span><input type="checkbox" id="closeToTray"></label><p class="settings-copy muted" id="runtimeWarnings"></p><p class="settings-error" id="settingsError" role="alert" hidden></p></section>
+      <section class="settings-section"><h3>桌面体验</h3>
+        <p class="muted settings-copy" id="nativeStatus"></p>
+        <label class="settings-toggle"><span><strong>开机自启动</strong><small>登录此设备后自动运行拾序，持续接收待办与日程提醒。</small></span><input type="checkbox" id="startAtLogin"></label>
+        <label class="settings-toggle"><span><strong>静默启动</strong><small>下次启动时直接驻留系统托盘，不显示主窗口；可从托盘或全局快捷键唤回。托盘不可用时仍显示窗口。</small></span><input type="checkbox" id="silentStart"></label>
+        <div class="field"><label for="globalShortcut">唤出 / 隐藏窗口</label><input id="globalShortcut" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Alt+M"><p class="field-hint">例如 Alt+M 或 Ctrl+Shift+Space；冲突时会保留原来的快捷键。</p></div>
+        <label class="settings-toggle"><span><strong>关闭时收进系统托盘</strong><small>继续保留拾序，可从托盘或全局快捷键唤回。</small></span><input type="checkbox" id="closeToTray"></label>
+        <p class="settings-copy muted" id="runtimeWarnings"></p><p class="settings-error" id="settingsError" role="alert" hidden></p>
+      </section>
       <section class="settings-section"><h3>日程声音提醒</h3>
         <label class="settings-toggle"><span><strong>播放提醒声音</strong><small>日程提醒触发时响一次，托盘驻留时同样有效。关闭后仍保留文字提醒。</small></span><input type="checkbox" id="reminderSoundEnabled"></label>
         <div class="field"><label for="reminderSound">提醒铃声</label><div class="sound-controls"><select id="reminderSound"><option value="system">系统默认</option><option value="alarm">闹钟</option><option value="gentle">柔和提示</option></select><button type="button" class="secondary" id="previewReminderSound">试听</button></div><p class="field-hint" id="reminderSoundHint">使用本机系统铃声，只播放一次；音量受系统音量与静音设置控制。更换后点击“保存设置”生效。</p><p class="settings-error" id="soundPreviewError" role="alert" hidden></p></div>
       </section>
       <section class="settings-section"><h3>数据与备份</h3><p class="settings-copy muted" id="backupDescription"></p><div class="settings-actions"><button type="button" class="secondary" id="exportData">导出 JSON</button><button type="button" class="secondary" id="importData">导入备份</button><button type="button" class="secondary" id="exportOriginal" hidden>导出原始记录</button></div><input id="importFile" type="file" accept=".json,application/json" hidden><p class="field-hint">导入会先校验并请求确认，原有记录会保留为上一份备份。备份可能包含私人备注，请妥善保管。</p><button type="button" class="text-link" id="restoreBackup" hidden>恢复上一份备份…</button></section>
-      <section class="settings-section"><h3>关于拾序</h3><p class="settings-copy muted">1.0.0 · 把日子，理出头绪。<br>无需账号，无云端同步。定时提醒在应用或托盘运行时触发；完全退出后暂停。AI 聊天仅在主动发送时使用所配置的服务。</p><button type="button" class="text-link" id="clearDemo" hidden>清空示例任务…</button></section>
+      <section class="settings-section"><h3>关于拾序</h3><p class="settings-copy muted">0.0.2 · 把日子，理出头绪。<br>无需账号，无云端同步。定时提醒在应用或托盘运行时触发；完全退出后暂停。AI 聊天仅在主动发送时使用所配置的服务。</p><button type="button" class="text-link" id="clearDemo" hidden>清空示例任务…</button></section>
     </div>
     <div class="dialog-foot"><button type="button" class="secondary close-dialog">关闭</button><button type="submit" class="primary" id="saveSettings">保存设置</button></div>
   </form></section>

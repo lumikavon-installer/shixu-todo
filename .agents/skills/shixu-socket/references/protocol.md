@@ -7,10 +7,10 @@
 发现文件结构（下列 token 是占位文字，不是真实凭据）：
 
 ```json
-{"protocolVersion":1,"transport":"unix","endpoint":"/私有运行目录/api.sock","pid":12345,"token":"<由应用管理，不输出>","version":"0.0.1"}
+{"protocolVersion":1,"transport":"unix","endpoint":"/私有运行目录/api.sock","pid":12345,"token":"<由应用管理，不输出>","version":"0.0.2"}
 ```
 
-- `protocolVersion` 固定 1，`version` 固定 `0.0.1`；`pid` 为正整数。版本不匹配时停止，不猜测新协议。
+- `protocolVersion` 固定 1，`version` 固定 `0.0.2`；`pid` 为正整数。版本不匹配时停止，不猜测新协议。
 - macOS/Linux：`transport:"unix"`，endpoint 为真实本地 Unix domain socket 的绝对路径；目录 0700、发现文件 0600，应用的 socket 为 0600。
 - Windows：`transport:"pipe"`，endpoint 为本机 `\\.\pipe\...` named pipe；其余消息完全相同。客户端拒绝远程 UNC pipe 和 HTTP/TCP endpoint。
 - 连接覆盖：`--socket <endpoint> --token-file <path>`。凭据文件为 UTF-8 单个非空 token，可有一个末尾 LF/CRLF，Unix 权限 0600。该组合与 `--discovery` 互斥。不支持直接在命令行传 token。
@@ -41,7 +41,7 @@
 
 | method | params | result |
 | --- | --- | --- |
-| `system.ping` | `{}` | 含 `protocolVersion:1,version:"0.0.1",writable:boolean,capabilities` 的服务信息 |
+| `system.ping` | `{}` | 含 `protocolVersion:1,version:"0.0.2",writable:boolean,capabilities` 的服务信息 |
 | `projects.list` | `{}` | 项目记录数组，含可供 task.project 引用的 `id` 与 `name` |
 | `tasks.list` | 可选过滤对象，见下文 | `{items:[任务记录],total:匹配总数}` |
 | `schedules.list` | 可选过滤对象，见下文 | `{items:[日程记录],total:匹配总数}` |

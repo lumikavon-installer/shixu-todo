@@ -2,7 +2,7 @@
 const { execFile } = require("node:child_process");
 const path = require("node:path");
 const SOUND_ERROR = "无法播放提醒声音，请检查系统音量与音频服务。";
-const DEFAULT_SETTINGS = Object.freeze({ globalShortcut: "Alt+M", closeToTray: true, startAtLogin: false,
+const DEFAULT_SETTINGS = Object.freeze({ globalShortcut: "Alt+M", closeToTray: true, startAtLogin: false, silentStart: false,
   reminderSoundEnabled: true, reminderSound: "system" });
 function validateSound(sound) {
   if (!["system", "alarm", "gentle"].includes(sound)) throw new Error("提醒声音必须为 system、alarm 或 gentle。");
@@ -15,10 +15,9 @@ function normalizeSettings(input) {
   if (typeof next.globalShortcut !== "string" || !next.globalShortcut.trim() || next.globalShortcut.length > 64 || /[\u0000-\u001f\u007f]/.test(next.globalShortcut)) {
     throw new Error("全局快捷键不能为空，且不能超过 64 个字符");
   }
-  for (const key of ["closeToTray", "startAtLogin", "reminderSoundEnabled"]) {
+  for (const key of ["closeToTray", "startAtLogin", "silentStart", "reminderSoundEnabled"]) {
     if (typeof next[key] !== "boolean") throw new Error(`设置 JSON 格式无效：${key} 必须为布尔值`);
   }
-  if (next.startAtLogin) throw new Error("当前版本暂不支持开机启动");
   validateSound(next.reminderSound);
   return next;
 }

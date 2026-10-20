@@ -12,6 +12,9 @@ const { createProposalValidator } = require("./ai-proposal.js");
 const { createReminderScheduler } = require("./reminders.js");
 const { createAutomationService, AutomationError } = require("./automation.js");
 const { startLocalApi } = require("./local-api.js");
+const { createStartupManager } = require("./startup.js");
+const { trayHostAvailable } = require("./tray-host.js");
+const startup = createStartupManager({ app });
 const { DEFAULT_SETTINGS, normalizeSettings, createReminderSound } = require("./reminder-sound.js");
 const reminderSound = createReminderSound();
 const { WINDOW_RADIUS, devMode, allowedRendererURL, assertTrustedSender, roundedShape } = require("./native-boundary.js");
@@ -287,6 +290,12 @@ function loadFromDisk() {
   }
 }
 
+function refreshStartupSetting() {
+  if (!startup.supported) return;
+  try { store.settings.startAtLogin = startup.snapshot().enabled; }
+  catch (error) { warn(`无法读取系统自启动状态：${error.message}`); }
+}
+
 function validateSettings(s) {
   return normalizeSettings(s);
 }
@@ -305,6 +314,7 @@ function runtimeStatus() {
   return {
     trayAvailable,
     shortcutRegistered,
+    startAtLoginAvailable: startup.supported,
     storageWritable: !store.writeBlocked && store.state !== undefined,
     devMode: isDev,
     revision: store.revision,
@@ -315,6 +325,7 @@ function runtimeStatus() {
 
 // ---------- window / tray ----------
 
+let windowRevealed = false;
 function iconPath(name) {
   // dev: <root>/src-tauri/icons ; packaged: <resources>/icons (extraResources)
   const candidates = [
@@ -371,10 +382,10 @@ function createWindow() {
     mainWindow.loadFile(RENDERER_PATH);
   }
 
-  restoreGeometry();
+  restoreGeometry({ maximize: false });
   mainWindow.once("ready-to-show", () => {
     applyWindowShape();
-    if (mainWindow) mainWindow.show();
+    if (!store.settings.silentStart || !trayAvailable) reveal();
   });
   for (const event of ["resize", "maximize", "unmaximize", "enter-full-screen", "leave-full-screen", "show"]) {
     mainWindow.on(event, applyWindowShape);
@@ -416,7 +427,7 @@ function currentMonitorBounds() {
   const { screen } = require("electron");
   return screen.getAllDisplays().map((d) => d.workArea);
 }
-function restoreGeometry() {
+function restoreGeometry({ maximize = true } = {}) {
   if (!mainWindow || store.geometry) {
     const g = store.geometry;
     if (!g) {
@@ -434,14 +445,14 @@ function restoreGeometry() {
     try {
       mainWindow.setSize(Math.max(360, g.width), Math.max(450, g.height));
       mainWindow.setPosition(g.x, g.y);
-      if (g.maximized) mainWindow.maximize();
+      if (maximize && g.maximized) mainWindow.maximize();
     } catch {}
     return;
   }
   mainWindow.center();
 }
 function persistGeometry() {
-  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) return;
+  if (!windowRevealed || !mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) return;
   try {
     const maximized = mainWindow.isMaximized();
     if (maximized || mainWindow.isFullScreen()) {
@@ -466,6 +477,7 @@ function persistGeometry() {
 
 function reveal() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
+  windowRevealed = true;
   restoreGeometry();
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
@@ -510,7 +522,8 @@ function setupTray() {
     ]);
     tray.setContextMenu(menu);
     tray.on("click", () => toggleWindow());
-    trayAvailable = true;
+    trayAvailable = trayHostAvailable();
+    if (!trayAvailable) warn("当前桌面未检测到可用托盘宿主，本次将显示主窗口，避免无法找回拾序。");
   } catch (e) {
     trayAvailable = false;
     warn(`托盘不可用，关闭窗口将改为最小化到任务栏，避免无法找回窗口。(${e.message})`);
@@ -571,12 +584,15 @@ function setupIpc() {
     assertTrustedSender(event, mainWindow, RENDERER_POLICY);
     return listener(event, ...args);
   });
-  handle("load_state", () => ({
-    state: store.state,
-    settings: { ...store.settings },
-    runtime: runtimeStatus(),
-    revision: store.revision,
-  }));
+  handle("load_state", () => {
+    refreshStartupSetting();
+    return {
+      state: store.state,
+      settings: { ...store.settings },
+      runtime: runtimeStatus(),
+      revision: store.revision,
+    };
+  });
 
   handle("save_state", (_e, args) => {
     assertRevision(args);
@@ -690,43 +706,46 @@ function setupIpc() {
     const next = validateSettings(args?.settings);
     next.globalShortcut = next.globalShortcut.trim();
     const previous = { ...store.settings };
-    if (next.globalShortcut === previous.globalShortcut) {
-      atomicWrite(p(SETTINGS_FILE), Buffer.from(JSON.stringify(next, null, 2), "utf8"));
-      store.settings = next;
-      return { ...next };
-    }
+    const previousShortcut = activeShortcut;
     const acc = normalizeAccelerator(next.globalShortcut);
-    if (activeShortcut) {
-      try {
-        globalShortcut.unregister(activeShortcut);
-      } catch {}
-    }
+    const shortcutChanged = next.globalShortcut !== previous.globalShortcut;
+    let shortcutAdded = false;
+    let startupChanged = false;
+    let previousStartup;
     try {
-      registerShortcut(acc);
-    } catch (e) {
-      // Restore previous binding; never leave the user without a working shortcut.
-      try {
-        if (previous.globalShortcut) registerShortcut(normalizeAccelerator(previous.globalShortcut));
-      } catch (rollbackError) {
-        warn(`回滚快捷键失败，请重新启动拾序：${rollbackError.message}`);
+      if (!startup.supported && next.startAtLogin) throw new Error("当前桌面环境不支持开机自启动");
+      previousStartup = startup.supported ? startup.snapshot() : null;
+      // An unrelated preference save must not undo changes made in OS settings.
+      if (previousStartup && next.startAtLogin === previous.startAtLogin) next.startAtLogin = previousStartup.enabled;
+      if (shortcutChanged) {
+        // Keep the old binding until registration and persistence both succeed.
+        registerShortcut(acc);
+        shortcutAdded = true;
       }
-      throw e;
-    }
-    try {
+      if (previousStartup && previousStartup.enabled !== next.startAtLogin) {
+        startupChanged = true; // A native API may change the OS before throwing.
+        startup.setEnabled(next.startAtLogin);
+      }
       atomicWrite(p(SETTINGS_FILE), Buffer.from(JSON.stringify(next, null, 2), "utf8"));
-    } catch (e) {
-      try {
-        globalShortcut.unregister(acc);
-      } catch {}
-      try {
-        if (previous.globalShortcut) registerShortcut(normalizeAccelerator(previous.globalShortcut));
-      } catch (rollbackError) {
-        warn(`新快捷键未能注销，请重新启动拾序：${rollbackError.message}`);
+    } catch (error) {
+      if (startupChanged) {
+        try { startup.restore(previousStartup); }
+        catch (rollbackError) { warn(`回滚开机自启动失败，请检查系统启动项：${rollbackError.message}`); }
       }
-      throw new Error(`无法保存设置：${e.message}`);
+      if (shortcutAdded) {
+        try { globalShortcut.unregister(acc); }
+        catch (rollbackError) { warn(`新快捷键未能注销，请重新启动拾序：${rollbackError.message}`); }
+      }
+      throw new Error(`无法保存设置：${error.message}`);
     }
-    activeShortcut = acc;
-    shortcutRegistered = true;
+    if (shortcutChanged) {
+      if (previousShortcut) {
+        try { globalShortcut.unregister(previousShortcut); }
+        catch (error) { warn(`旧快捷键未能注销，请重新启动拾序：${error.message}`); }
+      }
+      activeShortcut = acc;
+      shortcutRegistered = true;
+    }
     store.settings = next;
     return { ...next };
   });
@@ -786,6 +805,7 @@ if (!gotLock) {
     aiService = createAiService({ validateProposal: createProposalValidator(model, prepareAiActions) });
     store.dir = app.getPath("userData");
     loadFromDisk();
+    refreshStartupSetting();
     setupIpc();
     createWindow();
     setupTray();
@@ -826,7 +846,7 @@ if (!gotLock) {
       if (quitting) return;
       const automation = createAutomationService({ model, getState: () => store.state,
         getRevision: () => store.revision, isWritable: () => !store.writeBlocked,
-        statistics: calendarCompletionStats, version: app.getVersion?.() || "0.0.1",
+        statistics: calendarCompletionStats, version: app.getVersion?.() || "0.0.2",
         saveState: (next, expectedRevision) => {
           try { return saveCurrentState(next, expectedRevision, { external: true }); }
           catch (error) {
@@ -836,7 +856,7 @@ if (!gotLock) {
           }
         } });
       localApi = await startLocalApi({ handle: automation.handle, getRevision: () => store.revision,
-        version: app.getVersion?.() || "0.0.1", onError: warn });
+        version: app.getVersion?.() || "0.0.2", onError: warn });
     } catch (error) { warn(`本地自动化接口无法启动：${error.message}`); }
   }).catch((error) => {
     console.error(`桌面宿主初始化失败：${error.message}`);

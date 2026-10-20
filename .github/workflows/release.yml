@@ -1,8 +1,8 @@
-name: Release 0.0.1
+name: Release
 
 on:
   push:
-    tags: ['0.0.1']
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
       - run: npm ci
       - name: Verify release tag and version
         shell: bash
-        run: node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json")); if (process.env.GITHUB_REF_NAME !== "0.0.1" || p.version !== process.env.GITHUB_REF_NAME) throw new Error("Tag must be 0.0.1 and match package.json");'
+        run: node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json")); const tag = process.env.GITHUB_REF_NAME; if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) || p.version !== tag) throw new Error("Release tag must be a plain version matching package.json");'
       - run: npm test
       - name: Build desktop installers
         run: npm run package:desktop -- --${{ matrix.platform }} --${{ matrix.arch }}
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: skill
-          path: release/shixu-socket-0.0.1.zip
+          path: release/shixu-socket-*.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -116,6 +116,10 @@ jobs:
             echo "Release $tag already exists; refusing to overwrite its assets." >&2
             exit 1
           fi
-          gh release create "$tag" --verify-tag --draft --title "拾序 $tag" --notes "Unsigned desktop installers, socket skill, and SHA-256 checksums."
+          notes_args=(--generate-notes)
+          if [[ -f "source/docs/releases/$tag.md" ]]; then
+            notes_args=(--notes-file "source/docs/releases/$tag.md")
+          fi
+          gh release create "$tag" --verify-tag --draft --title "拾序 $tag" "${notes_args[@]}"
           gh release upload "$tag" release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/SHA256SUMS
           gh release edit "$tag" --draft=false

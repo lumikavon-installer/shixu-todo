@@ -42,7 +42,7 @@ async function staleSocket(endpoint) {
   if (current && current.isSocket() && current.ino === stat.ino) fs.unlinkSync(endpoint);
 }
 
-async function startLocalApi({ handle, getRevision, runtimeDir = process.env.SHIXU_RUNTIME_DIR || path.join(os.homedir(), '.config', 'shixu-todo'), version = '0.0.1', onError = () => {} }) {
+async function startLocalApi({ handle, getRevision, runtimeDir = process.env.SHIXU_RUNTIME_DIR || path.join(os.homedir(), '.config', 'shixu-todo'), version = '0.0.2', onError = () => {} }) {
   runtimeDir = path.resolve(runtimeDir);
   privateDirectory(runtimeDir);
   const discoveryPath = path.join(runtimeDir, 'automation.json');

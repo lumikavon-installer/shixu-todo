@@ -1,6 +1,8 @@
 use crate::ai::{AiService, ChatResponse, ConfigInput, ConfigStatus, ConfigTestResult, Message};
+use crate::autostart;
 use crate::reminder_sound;
 use crate::reminders::Scheduler;
+use crate::startup::{apply_settings, show_initial_window, SettingsEffects};
 use crate::storage::{AppState, Geometry, Settings, Storage};
 use crate::window_state::{recover_geometry, MonitorBounds};
 use serde::Serialize;
@@ -32,8 +34,12 @@ struct NativeState {
     tray_available: AtomicBool,
     shortcut_available: AtomicBool,
     shortcut_registered: AtomicBool,
+    startup_initialized: AtomicBool,
+    start_at_login_available: AtomicBool,
+    start_at_login_enabled: AtomicBool,
     active_shortcut: Mutex<Option<Shortcut>>,
     settings_transaction: Mutex<()>,
+    geometry_initialized: AtomicBool,
     geometry_revision: AtomicU64,
     geometry_timer: AtomicBool,
     quit_requested: Mutex<Option<Instant>>,
@@ -46,6 +52,7 @@ struct NativeState {
 struct RuntimeStatus {
     tray_available: bool,
     shortcut_registered: bool,
+    start_at_login_available: bool,
     storage_writable: bool,
     notification_available: bool,
     notification_status: String,
@@ -80,8 +87,37 @@ fn warn(app: &AppHandle, message: String) {
     let _ = app.emit("native-warning", message);
 }
 
+// Queries only: neither startup nor loading settings may recreate or reenable
+// an entry disabled externally. The OS value is reflected in memory, not saved.
+fn refresh_startup(app: &AppHandle, native: &NativeState) -> Option<bool> {
+    if !native.startup_initialized.load(Ordering::Relaxed) {
+        return None;
+    }
+    match autostart::enabled(app) {
+        Ok(enabled) => {
+            native.start_at_login_available.store(true, Ordering::Relaxed);
+            native.start_at_login_enabled.store(enabled, Ordering::Relaxed);
+            if let Ok(mut storage) = native.storage.lock() {
+                if let Some(storage) = storage.as_mut() {
+                    storage.settings.start_at_login = enabled;
+                }
+            }
+            Some(enabled)
+        }
+        Err(error) => {
+            native.start_at_login_available.store(false, Ordering::Relaxed);
+            warn(app, error);
+            None
+        }
+    }
+}
+
 #[tauri::command]
-fn load_state(native: State<'_, NativeState>) -> Result<LoadResponse, String> {
+async fn load_state(app: AppHandle, native: State<'_, NativeState>) -> Result<LoadResponse, String> {
+    // This command runs off the UI thread: a settings transaction can wait for
+    // shortcut registration on that thread while holding this mutex.
+    let _transaction = native.settings_transaction.lock().map_err(|_| lock_error())?;
+    refresh_startup(&app, &native);
     let store = native.storage.lock().map_err(|_| lock_error())?;
     let mut warnings = native.warnings.lock().map_err(|_| lock_error())?.clone();
     let (state, settings, writable) = match store.as_ref() {
@@ -89,7 +125,10 @@ fn load_state(native: State<'_, NativeState>) -> Result<LoadResponse, String> {
             warnings.extend(s.warnings.clone());
             (s.state.clone(), s.settings.clone(), !s.write_blocked)
         }
-        None => (None, Settings::default(), false),
+        None => (None, Settings {
+            start_at_login: native.start_at_login_enabled.load(Ordering::Relaxed),
+            ..Settings::default()
+        }, false),
     };
     warnings.sort();
     warnings.dedup();
@@ -99,6 +138,7 @@ fn load_state(native: State<'_, NativeState>) -> Result<LoadResponse, String> {
         runtime: RuntimeStatus {
             tray_available: native.tray_available.load(Ordering::Relaxed),
             shortcut_registered: native.shortcut_registered.load(Ordering::Relaxed),
+            start_at_login_available: native.start_at_login_available.load(Ordering::Relaxed),
             storage_writable: writable,
             notification_available: native.notification_available.load(Ordering::Relaxed),
             notification_status: if native.notification_available.load(Ordering::Relaxed) {
@@ -230,6 +270,60 @@ fn parse_shortcut(value: &str) -> Result<Shortcut, String> {
     Ok(shortcut)
 }
 
+struct DesktopSettingsEffects<'a> {
+    app: &'a AppHandle,
+    native: &'a NativeState,
+    startup_snapshot: Mutex<Option<autostart::Snapshot>>,
+}
+
+impl SettingsEffects for DesktopSettingsEffects<'_> {
+    type Shortcut = Shortcut;
+
+    fn startup_enabled(&self) -> Result<bool, String> {
+        if !self.native.startup_initialized.load(Ordering::Relaxed) {
+            return Err("开机自启动接口不可用，请重新启动拾序后重试。".into());
+        }
+        let snapshot = autostart::snapshot(self.app)?;
+        let enabled = snapshot.enabled;
+        *self.startup_snapshot.lock().map_err(|_| lock_error())? = Some(snapshot);
+        Ok(enabled)
+    }
+    fn set_startup_enabled(&self, enabled: bool) -> Result<(), String> {
+        autostart::set_enabled(self.app, enabled)
+    }
+    fn restore_startup(&self, _enabled: bool) -> Result<(), String> {
+        let snapshot = self.startup_snapshot.lock().map_err(|_| lock_error())?;
+        autostart::restore(self.app, snapshot.as_ref().ok_or_else(lock_error)?)
+    }
+    fn register_shortcut(&self, shortcut: Shortcut) -> Result<(), String> {
+        self.app
+            .global_shortcut()
+            .register(shortcut)
+            .map_err(|e| format!("快捷键无法注册，可能已被其他应用占用：{e}"))
+    }
+    fn unregister_shortcut(&self, shortcut: Shortcut) -> Result<(), String> {
+        self.app
+            .global_shortcut()
+            .unregister(shortcut)
+            .map_err(|e| format!("快捷键无法注销：{e}"))
+    }
+    fn shortcut_registered(&self, shortcut: Shortcut) -> bool {
+        self.app.global_shortcut().is_registered(shortcut)
+    }
+    fn save(&self, settings: &Settings) -> Result<(), String> {
+        self.native
+            .storage
+            .lock()
+            .map_err(|_| lock_error())?
+            .as_mut()
+            .ok_or_else(storage_error)?
+            .save_settings(settings)
+    }
+    fn warn(&self, message: String) {
+        warn(self.app, message);
+    }
+}
+
 #[tauri::command]
 async fn update_settings(app: AppHandle, mut settings: Settings) -> Result<Settings, String> {
     let native = app.state::<NativeState>();
@@ -237,9 +331,6 @@ async fn update_settings(app: AppHandle, mut settings: Settings) -> Result<Setti
         .settings_transaction
         .lock()
         .map_err(|_| lock_error())?;
-    if settings.start_at_login {
-        return Err("此版本尚未启用开机启动；请保持关闭。".into());
-    }
     settings.global_shortcut = settings.global_shortcut.trim().to_string();
     crate::storage::validate_settings(&settings)?;
     let previous = native
@@ -250,74 +341,46 @@ async fn update_settings(app: AppHandle, mut settings: Settings) -> Result<Setti
         .ok_or_else(storage_error)?
         .settings
         .clone();
-    // An unavailable/conflicting unchanged shortcut must not block other settings.
-    if settings.global_shortcut == previous.global_shortcut {
-        native
-            .storage
-            .lock()
-            .map_err(|_| lock_error())?
-            .as_mut()
-            .ok_or_else(storage_error)?
-            .save_settings(&settings)?;
-        return Ok(settings);
-    }
-    let new_shortcut = parse_shortcut(&settings.global_shortcut)?;
-    if !native.shortcut_available.load(Ordering::Relaxed) {
-        return Err("当前桌面环境不支持全局快捷键，仍可从任务栏打开拾序。".into());
-    }
     let previous_active = *native.active_shortcut.lock().map_err(|_| lock_error())?;
-    let changed = previous_active != Some(new_shortcut);
-    if changed {
-        // Reserve new binding first: conflicts cannot remove the working binding.
-        app.global_shortcut().register(new_shortcut).map_err(|e| {
-            format!(
-                "快捷键 {} 无法注册，可能已被其他应用占用；原快捷键保持不变。({e})",
-                settings.global_shortcut
-            )
-        })?;
-    }
-    let saved = native
-        .storage
-        .lock()
-        .map_err(|_| lock_error())?
-        .as_mut()
-        .ok_or_else(storage_error)?
-        .save_settings(&settings);
-    if let Err(error) = saved {
-        if changed {
-            if let Err(e) = app.global_shortcut().unregister(new_shortcut) {
-                warn(&app, format!("回滚新快捷键失败，请重新启动拾序：{e}"));
-            }
+    // An unavailable/conflicting unchanged shortcut must not block other settings.
+    let next_active = if settings.global_shortcut == previous.global_shortcut {
+        previous_active
+    } else {
+        let shortcut = parse_shortcut(&settings.global_shortcut)?;
+        if !native.shortcut_available.load(Ordering::Relaxed) {
+            return Err("当前桌面环境不支持全局快捷键，仍可从任务栏打开拾序。".into());
         }
-        return Err(error);
+        Some(shortcut)
+    };
+    let effects = DesktopSettingsEffects {
+        app: &app,
+        native: &native,
+        startup_snapshot: Mutex::new(None),
+    };
+    // Shortcut operations dispatch to the UI thread. Do not hold active_shortcut
+    // while waiting: the UI shortcut handler reads it to decide whether to reveal.
+    let result = apply_settings(&effects, &previous, &settings, previous_active, next_active);
+    if result.is_ok() {
+        *native.active_shortcut.lock().map_err(|_| lock_error())? = next_active;
     }
-    if changed {
-        if let Some(old) = previous_active {
-            if let Err(error) = app.global_shortcut().unregister(old) {
-                let restore = native
-                    .storage
-                    .lock()
-                    .map_err(|_| lock_error())?
-                    .as_mut()
-                    .ok_or_else(storage_error)?
-                    .save_settings(&previous);
-                let cleanup = app.global_shortcut().unregister(new_shortcut);
-                if let Err(e) = restore {
-                    warn(
-                        &app,
-                        format!("快捷键设置回滚未能写入磁盘，请重新启动后检查：{e}"),
-                    );
-                }
-                if let Err(e) = cleanup {
-                    warn(&app, format!("新快捷键未能注销，请重新启动拾序：{e}"));
-                }
-                return Err(format!("原快捷键无法注销，已保留原快捷键：{error}"));
-            }
-        }
+    // Rollback can itself fail; expose the actual registration state in runtime.
+    let active = if result.is_ok() {
+        next_active
+    } else {
+        previous_active
+    };
+    let registered = active.is_some_and(|shortcut| effects.shortcut_registered(shortcut));
+    native
+        .shortcut_registered
+        .store(registered, Ordering::Relaxed);
+    // Query after success or rollback: a failed OS rollback can leave a different
+    // actual value, and unrelated saves can race with external Startup Settings.
+    let actual_startup = refresh_startup(&app, &native);
+    let mut committed = result?;
+    if let Some(enabled) = actual_startup {
+        committed.start_at_login = enabled;
     }
-    *native.active_shortcut.lock().map_err(|_| lock_error())? = Some(new_shortcut);
-    native.shortcut_registered.store(true, Ordering::Relaxed);
-    Ok(settings)
+    Ok(committed)
 }
 
 fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
@@ -569,6 +632,15 @@ fn start_reminder_worker(app: &AppHandle) {
     });
 }
 fn capture_geometry(app: &AppHandle) -> Option<Geometry> {
+    // A silent launch has not restored its saved bounds/maximized state yet.
+    // Ignore resize events and exit-time saves until the first reveal.
+    if !app
+        .try_state::<NativeState>()?
+        .geometry_initialized
+        .load(Ordering::Relaxed)
+    {
+        return None;
+    }
     let window = app.get_webview_window("main")?;
     if window.is_minimized().ok()? {
         return None;
@@ -698,6 +770,9 @@ fn restore_geometry(app: &AppHandle) {
         }
     } else {
         let _ = window.center();
+    }
+    if let Some(native) = app.try_state::<NativeState>() {
+        native.geometry_initialized.store(true, Ordering::Relaxed);
     }
 }
 fn reveal(app: &AppHandle) -> Result<(), String> {
@@ -883,10 +958,18 @@ pub fn run() {
                 Ok(s) => Some(s),
                 Err(e) => { warnings.push(format!("本地数据不可用，本次修改不会覆盖原文件：{e}")); None },
             };
-            let initial_shortcut = storage.as_ref().map(|s| s.settings.global_shortcut.clone()).unwrap_or_else(|| "Alt+M".into());
+            let initial_settings = storage.as_ref().map(|s| s.settings.clone()).unwrap_or_default();
+            let initial_shortcut = initial_settings.global_shortcut.clone();
             app.manage(AiService::new(app.path().home_dir().map_err(|_| "无法定位 AI 配置的用户目录。")?));
-            app.manage(NativeState { storage:Mutex::new(storage),warnings:Mutex::new(warnings),tray_available:AtomicBool::new(false),shortcut_available:AtomicBool::new(false),shortcut_registered:AtomicBool::new(false),active_shortcut:Mutex::new(None),settings_transaction:Mutex::new(()),geometry_revision:AtomicU64::new(0),geometry_timer:AtomicBool::new(false),quit_requested:Mutex::new(None),quitting:AtomicBool::new(false),notification_available:AtomicBool::new(false) });
+            app.manage(NativeState { storage:Mutex::new(storage),warnings:Mutex::new(warnings),tray_available:AtomicBool::new(false),shortcut_available:AtomicBool::new(false),shortcut_registered:AtomicBool::new(false),startup_initialized:AtomicBool::new(false),start_at_login_available:AtomicBool::new(false),start_at_login_enabled:AtomicBool::new(false),active_shortcut:Mutex::new(None),settings_transaction:Mutex::new(()),geometry_initialized:AtomicBool::new(false),geometry_revision:AtomicU64::new(0),geometry_timer:AtomicBool::new(false),quit_requested:Mutex::new(None),quitting:AtomicBool::new(false),notification_available:AtomicBool::new(false) });
             let native = app.state::<NativeState>();
+            match autostart::initialize(app.handle()) {
+                Ok(()) => {
+                    native.startup_initialized.store(true, Ordering::Relaxed);
+                    refresh_startup(app.handle(), &native);
+                },
+                Err(error) => warn(app.handle(), format!("开机自启动接口不可用：{error}")),
+            }
             if app.handle().plugin(tauri_plugin_notification::init()).is_ok() {
                 let available = matches!(app.notification().permission_state(), Ok(PermissionState::Granted));
                 native.notification_available.store(available, Ordering::Relaxed);
@@ -914,11 +997,19 @@ pub fn run() {
                 },
                 Err(e) => warn(app.handle(), format!("托盘不可用，关闭窗口将改为最小化到任务栏，避免无法找回窗口。({e})")),
             }
-            restore_geometry(app.handle());
+            let show_initial = show_initial_window(initial_settings.silent_start, native.tray_available.load(Ordering::Relaxed));
+            if initial_settings.silent_start && show_initial {
+                warn(app.handle(), "静默启动需要可用的系统托盘；本次已显示主窗口，避免无法找回拾序。".into());
+            }
+            // maximize() can make a hidden native window visible. Defer all
+            // geometry restoration until reveal when starting silently.
+            if show_initial { restore_geometry(app.handle()); }
             refresh_window_boundary(app.handle());
             configure_webview(app.handle());
             start_reminder_worker(app.handle());
-            if let Some(window) = app.get_webview_window("main") { window.show()?; }
+            if show_initial {
+                if let Some(window) = app.get_webview_window("main") { window.show()?; }
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

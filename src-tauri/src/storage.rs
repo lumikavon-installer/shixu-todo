@@ -152,6 +152,7 @@ pub struct Settings {
     pub global_shortcut: String,
     pub close_to_tray: bool,
     pub start_at_login: bool,
+    pub silent_start: bool,
     pub reminder_sound_enabled: bool,
     pub reminder_sound: String,
 }
@@ -162,6 +163,7 @@ impl Default for Settings {
             global_shortcut: "Alt+M".to_owned(),
             close_to_tray: true,
             start_at_login: false,
+            silent_start: false,
             reminder_sound_enabled: true,
             reminder_sound: "system".into(),
         }
@@ -647,9 +649,6 @@ fn validate_local_datetime(value: &str) -> Result<(), String> {
 
 pub fn validate_settings(settings: &Settings) -> Result<(), String> {
     crate::reminder_sound::validate_sound(&settings.reminder_sound)?;
-    if settings.start_at_login {
-        return Err("当前版本暂不支持开机启动".into());
-    }
     if trim_js(&settings.global_shortcut).is_empty()
         || settings.global_shortcut.encode_utf16().count() > 64
         || settings.global_shortcut.chars().any(char::is_control)
@@ -1550,17 +1549,37 @@ mod tests {
             fs::read(dir.path().join("settings.corrupt.json")).unwrap(),
             b"broken settings"
         );
-        assert!(storage
-            .save_settings(&Settings {
-                start_at_login: true,
-                ..settings.clone()
-            })
-            .is_err());
-        assert_eq!(storage.settings, settings);
+        let startup_settings = Settings {
+            start_at_login: true,
+            silent_start: true,
+            ..settings.clone()
+        };
+        storage.save_settings(&startup_settings).unwrap();
+        assert_eq!(Storage::open(dir.path().to_owned()).unwrap().settings, startup_settings);
         assert!(parse_settings(br#"{"globalShortcut":"Alt+M","unexpected":true}"#).is_err());
         assert!(
             parse_geometry(br#"{"x":0,"y":0,"width":0,"height":800,"maximized":false}"#).is_err()
         );
+    }
+
+    #[test]
+    fn startup_settings_default_for_legacy_files_and_require_booleans() {
+        for raw in [br#"{}"#.as_slice(), br#"{"globalShortcut":"Alt+M","closeToTray":true,"startAtLogin":false}"#] {
+            let settings = parse_settings(raw).unwrap();
+            assert!(!settings.start_at_login);
+            assert!(!settings.silent_start);
+        }
+        for raw in [
+            br#"{"startAtLogin":"true"}"#.as_slice(),
+            br#"{"silentStart":1}"#,
+            br#"{"silentStart":null}"#,
+        ] {
+            assert!(parse_settings(raw).is_err());
+        }
+        let settings = parse_settings(br#"{"startAtLogin":true,"silentStart":true}"#).unwrap();
+        let json = serde_json::to_value(&settings).unwrap();
+        assert_eq!(json["startAtLogin"], true);
+        assert_eq!(json["silentStart"], true);
     }
 
     #[test]

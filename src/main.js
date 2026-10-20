@@ -579,9 +579,10 @@ function settingsValues() {
     ...settings,
     globalShortcut: $("globalShortcut").value.trim(),
     closeToTray: $("closeToTray").checked,
+    startAtLogin: $("startAtLogin").checked,
+    silentStart: $("silentStart").checked,
     reminderSoundEnabled: $("reminderSoundEnabled").checked,
     reminderSound: $("reminderSound").value,
-    startAtLogin: false,
   };
 }
 function openTask(id = null) {
@@ -721,6 +722,8 @@ function openSettings(panel = "general") {
   $("aiConfigSaved").hidden = true;
   $("globalShortcut").value = settings.globalShortcut;
   $("closeToTray").checked = settings.closeToTray;
+  $("startAtLogin").checked = settings.startAtLogin;
+  $("silentStart").checked = settings.silentStart;
   $("reminderSoundEnabled").checked = settings.reminderSoundEnabled;
   $("reminderSound").value = settings.reminderSound;
   $("soundPreviewError").hidden = true;
@@ -728,11 +731,13 @@ function openSettings(panel = "general") {
   renderReminderSoundControls();
   $("globalShortcut").disabled = !persistence.native;
   $("closeToTray").disabled = !persistence.native || !runtime.trayAvailable;
+  $("startAtLogin").disabled = !persistence.native || runtime.startAtLoginAvailable === false;
+  $("silentStart").disabled = !persistence.native;
   $("saveSettings").hidden = !persistence.native;
   $("settingsError").hidden = true;
   $("nativeStatus").textContent = persistence.native
     ? `桌面版 · ${runtime.shortcutRegistered ? "全局快捷键已注册" : "全局快捷键未注册"} · ${runtime.trayAvailable ? "托盘可用" : "当前环境不支持托盘"}`
-    : "浏览器预览 · 全局快捷键与系统托盘仅在桌面版可用。";
+    : "浏览器预览 · 启动设置、全局快捷键与系统托盘仅在桌面版可用。";
   $("runtimeWarnings").textContent = (runtime.warnings || []).join(" ");
   $("backupDescription").textContent = persistence.native
     ? "任务保存在此设备的应用数据目录。导出一份 JSON，便于迁移到另一台设备。"
@@ -1474,6 +1479,8 @@ $("settingsForm").addEventListener("submit", async (e) => {
       }
       $("globalShortcut").value = settings.globalShortcut;
       $("closeToTray").checked = settings.closeToTray;
+      $("startAtLogin").checked = settings.startAtLogin;
+      $("silentStart").checked = settings.silentStart;
       $("reminderSoundEnabled").checked = settings.reminderSoundEnabled;
       $("reminderSound").value = settings.reminderSound;
       settingsSnapshot = JSON.stringify(settingsValues());

@@ -2,9 +2,9 @@
 
 一款忠实延续附件原型的本地优先桌面清单应用。冷白画布、三栏工作区、任务列表、日历、今日进度，配合系统托盘与默认 Alt+M 快捷呼出。
 
-## 0.0.1 安装包与 Agent skill
+## 0.0.2 安装包与 Agent skill
 
-[发布下载页](https://github.com/lumikavon/shixu-todo/releases/tag/0.0.1) 提供 Windows x64 安装器、macOS Apple Silicon / Intel 的 DMG 与 ZIP、Linux x64 的 AppImage 与 DEB，以及独立的 `shixu-socket-0.0.1.zip` 和 `SHA256SUMS`。仓库为私有，需要有访问权限的 GitHub 账号。安装包使用 Electron，当前未进行代码签名或 macOS 公证。
+[发布下载页](https://github.com/lumikavon/shixu-todo/releases/tag/0.0.2) 提供 Windows x64 安装器、macOS Apple Silicon / Intel 的 DMG 与 ZIP、Linux x64 的 AppImage 与 DEB，以及独立的 `shixu-socket-0.0.2.zip` 和 `SHA256SUMS`。仓库为私有，需要有访问权限的 GitHub 账号。安装包使用 Electron，当前未进行代码签名或 macOS 公证。
 
 [本地自动化接口与使用说明](docs/AUTOMATION.md) 介绍 Unix socket / Windows 命名管道、第三方工具接入、版本冲突处理和统计口径。Agent skill 解压到技能目录后即可通过 Node.js 调用，不需要安装 npm 依赖。
 
@@ -17,6 +17,7 @@
 - 首次启动空任务；在设置中主动选择演示数据，明确标注为示例。
 - 本机持久化、版本校验、备份导入导出；错误状态不会声称“保存成功”。
 - Tauri 桌面：单实例、托盘菜单、关闭驻留、可配置全局快捷键、窗口位置恢复。
+- 设置中可开启开机自启动与静默启动；静默启动直接驻留系统托盘，继续接收提醒。托盘不可用时自动显示窗口，可通过托盘、全局快捷键或再次启动唤回。
 - 列表 / Monaco 文本视图快速切换；通过 `- [ ]` / `- [x]` 和侧边勾选编辑，自动同步并保留备注、日期和任务编号。格式错误暂停同步，支持格式修复。
 - 日程起止时间、备注、完成状态与提前提醒；待办可单独设置提醒时间。应用或托盘运行时发送系统通知，重启补发最近 24 小时错过的提醒并去重。
 - 日历日期支持右键「添加日程」（键盘可用 Shift+F10）；其他位置不显示浏览器默认右键菜单。日程提醒可单次响铃，设置中可选择系统默认、闹钟或柔和提示，支持试听和关闭声音。
@@ -65,6 +66,8 @@ cargo check --locked
 
 Windows Electron 快捷键实机验证：先运行 `npm run build`，再运行 `node tests/verify-shortcuts-electron.mjs`。脚本使用临时用户目录，覆盖 Ctrl+N、Ctrl+I、Monaco 输入焦点、聊天草稿保留和弹窗保护；结果写入 `evidence/shortcuts-electron-results.json`。
 
+Windows Electron 启动设置实机验证：先运行 `npm run build`，再运行 `node tests/verify-startup-electron.mjs`。脚本使用临时用户目录和独立命名的临时系统启动项，验证静默启动、窗口唤回、开关保存、系统注册/移除及跨重启生效；结束后清理临时启动项与目录。
+
 浏览器测试（需本机允许启动 Chromium）：
 
 ```sh
@@ -80,6 +83,7 @@ npm run test:e2e
 - 新快捷键在应用获得焦点时生效，文本编辑器中也可使用；已有编辑、设置或确认弹窗时不打断当前操作。精灵抽屉中按 Ctrl/⌘ N 可新建任务并保留聊天草稿，重复按 Ctrl/⌘ I 不会关闭抽屉。原有单键 N 保留，在非输入状态下按当前视图添加任务或日程。
 - Alt+M：桌面默认显示/隐藏窗口；可在设置中修改。系统占用该组合时会显示错误。
 - 默认关闭窗口后保留托盘；彻底退出请使用托盘“退出拾序”。托盘初始化失败时避免隐藏至无法恢复的状态。
+- 在「设置与备份 → 通用与备份 → 桌面体验」中启用「开机自启动」，保存后下次登录系统自动运行；「静默启动」独立控制下次启动是否显示主窗口，两个开关默认关闭。
 - JSON 备份是明文，包含任务与备注，请保存在安全位置。导入会替换当前清单，操作前请阅读确认说明。
 - 原生存储路径、文件原子写入、备份恢复和原生限制见 [NATIVE.md](docs/NATIVE.md)。
 

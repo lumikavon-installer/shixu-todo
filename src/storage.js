@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS = {
   globalShortcut: "Alt+M",
   closeToTray: true,
   startAtLogin: false,
+  silentStart: false,
   reminderSoundEnabled: true,
   reminderSound: "system",
 };

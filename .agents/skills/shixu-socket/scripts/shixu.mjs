@@ -118,7 +118,7 @@ async function credentials(options) {
     } catch { throw new ClientError('INSECURE_PERMISSIONS', '发现文件目录须存在且权限为 0700。'); }
   }
   const config = parseJSON(await boundedFile(file, '发现文件', true), '发现文件');
-  if (!isObject(config) || config.protocolVersion !== 1 || config.version !== '0.0.1' || !Number.isSafeInteger(config.pid) || config.pid <= 0 ||
+  if (!isObject(config) || config.protocolVersion !== 1 || config.version !== '0.0.2' || !Number.isSafeInteger(config.pid) || config.pid <= 0 ||
       !['unix', 'pipe'].includes(config.transport) || typeof config.token !== 'string' || !config.token || /[\r\n\0]/.test(config.token)) {
     throw new ClientError('INVALID_DISCOVERY', '发现文件格式或协议版本无效。');
   }

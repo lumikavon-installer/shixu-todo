@@ -10,7 +10,7 @@ on:
       tag:
         description: 'Release version without v'
         required: true
-        default: '0.0.1'
+        default: '0.0.2'
         type: string
 
 permissions:
@@ -78,6 +78,10 @@ jobs:
             echo "Release already exists; refusing to overwrite assets." >&2
             exit 1
           fi
-          gh release create "$RELEASE_TAG" --verify-tag --draft --title "拾序 $RELEASE_TAG" --notes "Unsigned desktop installers, local socket Agent skill, and SHA-256 checksums."
+          notes_args=(--generate-notes)
+          if [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
+            notes_args=(--notes-file "docs/releases/$RELEASE_TAG.md")
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --draft --title "拾序 $RELEASE_TAG" "${notes_args[@]}"
           gh release upload "$RELEASE_TAG" release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/SHA256SUMS
           gh release edit "$RELEASE_TAG" --draft=false
