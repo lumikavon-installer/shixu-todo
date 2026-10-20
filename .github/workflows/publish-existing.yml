@@ -1,0 +1,83 @@
+name: Publish existing verified artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: 'Successful desktop/skill build run for the immutable release tag'
+        required: true
+        type: string
+      tag:
+        description: 'Release version without v'
+        required: true
+        default: '0.0.1'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_RUN_ID: ${{ inputs.artifact_run_id }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify source run belongs to the immutable tag and all build jobs succeeded
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag_sha="$(git rev-parse "$RELEASE_TAG^{}")"
+          gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN_ID/jobs?per_page=100" > "$RUNNER_TEMP/source-jobs.json"
+          export VERIFIED_TAG_SHA="$tag_sha"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const run = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/source-run.json'));
+          const jobs = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/source-jobs.json')).jobs;
+          const pkg = JSON.parse(fs.readFileSync('package.json'));
+          assert.equal(pkg.version, process.env.RELEASE_TAG);
+          assert.equal(run.head_sha, process.env.VERIFIED_TAG_SHA);
+          assert.equal(run.event, 'push');
+          assert.equal(run.path, '.github/workflows/release.yml');
+          assert.equal(run.repository.full_name, process.env.GH_REPO);
+          for (const name of ['skill', 'Package (win-x64)', 'Package (linux-x64)', 'Package (mac-arm64)', 'Package (mac-x64)']) {
+            const job = jobs.find(job => job.name === name);
+            assert.equal(job?.conclusion, 'success', name + ' must have passed');
+          }
+          NODE
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.artifact_run_id }}
+          github-token: ${{ github.token }}
+          path: release
+          merge-multiple: true
+      - name: Validate complete release and generate checksums
+        run: node scripts/release-manifest.mjs --tag "$RELEASE_TAG" --dir release
+      - name: Publish validated immutable-tag assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite assets." >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --draft --title "拾序 $RELEASE_TAG" --notes "Unsigned desktop installers, local socket Agent skill, and SHA-256 checksums."
+          gh release upload "$RELEASE_TAG" release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/SHA256SUMS
+          gh release edit "$RELEASE_TAG" --draft=false

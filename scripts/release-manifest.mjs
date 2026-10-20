@@ -25,8 +25,8 @@ const expected = [
   prefix + '-mac-arm64.zip',
   prefix + '-mac-x64.dmg',
   prefix + '-mac-x64.zip',
-  prefix + '-linux-x64.AppImage',
-  prefix + '-linux-x64.deb',
+  prefix + '-linux-x86_64.AppImage',
+  prefix + '-linux-amd64.deb',
   'shixu-socket-' + pkg.version + '.zip',
 ].sort();
 // Validate the complete set before writing a manifest, including when rerunning a release.
