@@ -1,0 +1,6 @@
+dom_query 0.28.0
+License expression: MIT
+Repository: https://github.com/niklak/dom_query
+Exact published source: https://crates.io/api/v1/crates/dom_query/0.28.0/download
+
+crates.io package: LICENSE

@@ -1,0 +1,6 @@
+litemap 0.8.3
+License expression: Unicode-3.0
+Repository: https://github.com/unicode-org/icu4x
+Exact published source: https://crates.io/api/v1/crates/litemap/0.8.3/download
+
+crates.io package: LICENSE

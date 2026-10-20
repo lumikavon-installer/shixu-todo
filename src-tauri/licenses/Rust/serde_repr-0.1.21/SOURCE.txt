@@ -1,0 +1,7 @@
+serde_repr 0.1.21
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/dtolnay/serde-repr
+Exact published source: https://crates.io/api/v1/crates/serde_repr/0.1.21/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

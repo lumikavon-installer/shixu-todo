@@ -1,0 +1,8 @@
+window-vibrancy 0.8.1
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/tauri-apps/tauri-plugin-vibrancy
+Exact published source: https://crates.io/api/v1/crates/window-vibrancy/0.8.1/download
+
+crates.io package: LICENSE.spdx
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

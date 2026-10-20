@@ -1,0 +1,8 @@
+siphasher 1.0.4
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/jedisct1/rust-siphash
+Exact published source: https://crates.io/api/v1/crates/siphasher/1.0.4/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE
+crates.io package: COPYING

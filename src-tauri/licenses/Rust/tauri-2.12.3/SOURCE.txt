@@ -1,0 +1,7 @@
+tauri 2.12.3
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/tauri-apps/tauri
+Exact published source: https://crates.io/api/v1/crates/tauri/2.12.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE-2.0

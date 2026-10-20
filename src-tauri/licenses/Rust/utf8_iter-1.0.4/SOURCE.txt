@@ -1,0 +1,8 @@
+utf8_iter 1.0.4
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/hsivonen/utf8_iter
+Exact published source: https://crates.io/api/v1/crates/utf8_iter/1.0.4/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE
+crates.io package: COPYRIGHT

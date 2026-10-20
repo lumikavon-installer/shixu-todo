@@ -1,0 +1,7 @@
+tendril 0.5.1
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/servo/html5ever
+Exact published source: https://crates.io/api/v1/crates/tendril/0.5.1/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

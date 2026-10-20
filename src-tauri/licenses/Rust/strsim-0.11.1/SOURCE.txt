@@ -1,0 +1,6 @@
+strsim 0.11.1
+License expression: MIT
+Repository: https://github.com/rapidfuzz/strsim-rs
+Exact published source: https://crates.io/api/v1/crates/strsim/0.11.1/download
+
+crates.io package: LICENSE

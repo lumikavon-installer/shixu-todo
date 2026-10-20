@@ -1,0 +1,7 @@
+windows-interface 0.59.3
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/microsoft/windows-rs
+Exact published source: https://crates.io/api/v1/crates/windows-interface/0.59.3/download
+
+crates.io package: license-mit
+crates.io package: license-apache-2.0

@@ -1,0 +1,6 @@
+mio 1.2.4
+License expression: MIT
+Repository: https://github.com/tokio-rs/mio
+Exact published source: https://crates.io/api/v1/crates/mio/1.2.4/download
+
+crates.io package: LICENSE

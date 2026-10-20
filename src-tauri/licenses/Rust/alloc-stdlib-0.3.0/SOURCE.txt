@@ -1,0 +1,6 @@
+alloc-stdlib 0.3.0
+License expression: BSD-3-Clause
+Repository: https://github.com/dropbox/rust-alloc-no-stdlib
+Exact published source: https://crates.io/api/v1/crates/alloc-stdlib/0.3.0/download
+
+https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE

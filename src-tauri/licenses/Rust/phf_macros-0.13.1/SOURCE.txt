@@ -1,0 +1,6 @@
+phf_macros 0.13.1
+License expression: MIT
+Repository: https://github.com/rust-phf/rust-phf
+Exact published source: https://crates.io/api/v1/crates/phf_macros/0.13.1/download
+
+crates.io package: LICENSE

@@ -1,0 +1,6 @@
+selectors 0.38.0
+License: MPL-2.0
+Exact unmodified source is freely available at https://crates.io/api/v1/crates/selectors/0.38.0/download
+Upstream: https://github.com/servo/stylo/tree/572ecba2d1600e7c3d490586692a209faf703baa/selectors
+The MPL-2.0 license text is from the license steward https://www.mozilla.org/en-US/MPL/2.0/ .
+No MPL-covered source has been modified in this application. Recipients retain all MPL rights to that source.

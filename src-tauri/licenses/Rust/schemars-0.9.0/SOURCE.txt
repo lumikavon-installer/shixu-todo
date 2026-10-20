@@ -1,0 +1,6 @@
+schemars 0.9.0
+License expression: MIT
+Repository: https://github.com/GREsau/schemars
+Exact published source: https://crates.io/api/v1/crates/schemars/0.9.0/download
+
+crates.io package: LICENSE

@@ -1,0 +1,7 @@
+time-macros 0.2.32
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/time-rs/time
+Exact published source: https://crates.io/api/v1/crates/time-macros/0.2.32/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-Apache

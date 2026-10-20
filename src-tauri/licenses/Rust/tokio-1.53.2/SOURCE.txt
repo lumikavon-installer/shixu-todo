@@ -1,0 +1,6 @@
+tokio 1.53.2
+License expression: MIT
+Repository: https://github.com/tokio-rs/tokio
+Exact published source: https://crates.io/api/v1/crates/tokio/1.53.2/download
+
+crates.io package: LICENSE

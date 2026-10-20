@@ -1,0 +1,7 @@
+cfg-if 1.0.5
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/rust-lang/cfg-if
+Exact published source: https://crates.io/api/v1/crates/cfg-if/1.0.5/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

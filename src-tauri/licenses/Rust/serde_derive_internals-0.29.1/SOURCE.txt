@@ -1,0 +1,7 @@
+serde_derive_internals 0.29.1
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/serde-rs/serde
+Exact published source: https://crates.io/api/v1/crates/serde_derive_internals/0.29.1/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

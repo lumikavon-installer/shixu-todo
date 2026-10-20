@@ -1,0 +1,6 @@
+webview2-com 0.39.1
+License expression: MIT
+Repository: https://github.com/wravery/webview2-rs
+Exact published source: https://crates.io/api/v1/crates/webview2-com/0.39.1/download
+
+https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE

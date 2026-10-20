@@ -1,0 +1,7 @@
+erased-serde 0.4.10
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/dtolnay/erased-serde
+Exact published source: https://crates.io/api/v1/crates/erased-serde/0.4.10/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

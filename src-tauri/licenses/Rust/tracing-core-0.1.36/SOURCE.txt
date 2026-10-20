@@ -1,0 +1,6 @@
+tracing-core 0.1.36
+License expression: MIT
+Repository: https://github.com/tokio-rs/tracing
+Exact published source: https://crates.io/api/v1/crates/tracing-core/0.1.36/download
+
+crates.io package: LICENSE

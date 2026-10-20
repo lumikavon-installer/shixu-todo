@@ -1,0 +1,6 @@
+new_debug_unreachable 1.0.6
+License expression: MIT
+Repository: https://github.com/mbrubeck/rust-debug-unreachable
+Exact published source: https://crates.io/api/v1/crates/new_debug_unreachable/1.0.6/download
+
+crates.io package: LICENSE-MIT

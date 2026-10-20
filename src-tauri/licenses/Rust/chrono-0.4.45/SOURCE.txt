@@ -1,0 +1,6 @@
+chrono 0.4.45
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/chronotope/chrono
+Exact published source: https://crates.io/api/v1/crates/chrono/0.4.45/download
+
+crates.io package: LICENSE.txt

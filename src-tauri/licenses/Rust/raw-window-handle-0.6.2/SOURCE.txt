@@ -1,0 +1,8 @@
+raw-window-handle 0.6.2
+License expression: MIT OR Apache-2.0 OR Zlib
+Repository: https://github.com/rust-windowing/raw-window-handle
+Exact published source: https://crates.io/api/v1/crates/raw-window-handle/0.6.2/download
+
+crates.io package: LICENSE-ZLIB.md
+crates.io package: LICENSE-MIT.md
+crates.io package: LICENSE-APACHE.md

@@ -1,0 +1,6 @@
+icu_locale_core 2.3.0
+License expression: Unicode-3.0
+Repository: https://github.com/unicode-org/icu4x
+Exact published source: https://crates.io/api/v1/crates/icu_locale_core/2.3.0/download
+
+crates.io package: LICENSE

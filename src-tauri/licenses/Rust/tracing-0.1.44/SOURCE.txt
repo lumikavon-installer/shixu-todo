@@ -1,0 +1,6 @@
+tracing 0.1.44
+License expression: MIT
+Repository: https://github.com/tokio-rs/tracing
+Exact published source: https://crates.io/api/v1/crates/tracing/0.1.44/download
+
+crates.io package: LICENSE

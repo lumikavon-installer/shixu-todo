@@ -1,0 +1,17 @@
+node_modules/
+dist/
+src-tauri/target/
+*.log
+playwright-report/
+test-results/
+.DS_Store
+.env
+.env.*
+*.sqlite*
+release/
+evidence/
+.commandcode/
+.skill-maker-runs/
+*-workspace/
+*.sock
+automation.json

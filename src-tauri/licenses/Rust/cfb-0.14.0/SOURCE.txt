@@ -1,0 +1,6 @@
+cfb 0.14.0
+License expression: MIT
+Repository: https://github.com/mdsteele/rust-cfb
+Exact published source: https://crates.io/api/v1/crates/cfb/0.14.0/download
+
+crates.io package: LICENSE

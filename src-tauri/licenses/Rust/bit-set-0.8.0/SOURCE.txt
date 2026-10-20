@@ -1,0 +1,7 @@
+bit-set 0.8.0
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/contain-rs/bit-set
+Exact published source: https://crates.io/api/v1/crates/bit-set/0.8.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

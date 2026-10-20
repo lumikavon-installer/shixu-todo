@@ -1,0 +1,7 @@
+ref-cast 1.0.27
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/dtolnay/ref-cast
+Exact published source: https://crates.io/api/v1/crates/ref-cast/1.0.27/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

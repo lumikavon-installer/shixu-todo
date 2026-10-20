@@ -1,0 +1,6 @@
+byteorder-lite 0.1.0
+License expression: Unlicense OR MIT
+Repository: https://github.com/image-rs/byteorder-lite
+Exact published source: https://crates.io/api/v1/crates/byteorder-lite/0.1.0/download
+
+crates.io package: LICENSE-MIT

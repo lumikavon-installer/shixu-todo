@@ -1,0 +1,7 @@
+aho-corasick 1.1.5
+License expression: Unlicense OR MIT
+Repository: https://github.com/BurntSushi/aho-corasick
+Exact published source: https://crates.io/api/v1/crates/aho-corasick/1.1.5/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

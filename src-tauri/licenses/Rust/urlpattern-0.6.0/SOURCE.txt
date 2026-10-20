@@ -1,0 +1,6 @@
+urlpattern 0.6.0
+License expression: MIT
+Repository: https://github.com/denoland/rust-urlpattern
+Exact published source: https://crates.io/api/v1/crates/urlpattern/0.6.0/download
+
+crates.io package: LICENSE

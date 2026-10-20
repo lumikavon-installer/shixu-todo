@@ -1,0 +1,121 @@
+name: Release 0.0.1
+
+on:
+  push:
+    tags: ['0.0.1']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  build:
+    name: Package (${{ matrix.platform }}-${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            arch: x64
+          - os: ubuntu-22.04
+            platform: linux
+            arch: x64
+          - os: macos-14
+            platform: mac
+            arch: arm64
+          - os: macos-15-intel
+            platform: mac
+            arch: x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify release tag and version
+        shell: bash
+        run: node --input-type=module -e 'import fs from "node:fs"; const p = JSON.parse(fs.readFileSync("package.json")); if (process.env.GITHUB_REF_NAME !== "0.0.1" || p.version !== process.env.GITHUB_REF_NAME) throw new Error("Tag must be 0.0.1 and match package.json");'
+      - run: npm test
+      - name: Build desktop installers
+        run: npm run package:desktop -- --${{ matrix.platform }} --${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  skill:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run package:skill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill
+          path: release/shixu-socket-0.0.1.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [build, skill]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate complete release and generate checksums
+        run: node source/scripts/release-manifest.mjs --tag "$GITHUB_REF_NAME" --dir release
+      - name: Create release and upload validated artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          # Verify the remote tag exists; never let gh create a tag implicitly.
+          gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite its assets." >&2
+            exit 1
+          fi
+          gh release create "$tag" --verify-tag --draft --title "拾序 $tag" --notes "Unsigned desktop installers, socket skill, and SHA-256 checksums."
+          gh release upload "$tag" release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/SHA256SUMS
+          gh release edit "$tag" --draft=false

@@ -1,0 +1,7 @@
+indexmap 1.9.3
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/bluss/indexmap
+Exact published source: https://crates.io/api/v1/crates/indexmap/1.9.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

@@ -1,0 +1,4 @@
+@tauri-apps/api 2.12.3
+SPDX: Apache-2.0 OR MIT; redistributed under included MIT terms.
+Source: https://github.com/tauri-apps/tauri
+Only this runtime JavaScript package is bundled with the application. Vite/Playwright/jsdom are development dependencies.

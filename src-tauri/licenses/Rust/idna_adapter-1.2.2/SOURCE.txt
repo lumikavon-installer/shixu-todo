@@ -1,0 +1,7 @@
+idna_adapter 1.2.2
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/hsivonen/idna_adapter
+Exact published source: https://crates.io/api/v1/crates/idna_adapter/1.2.2/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

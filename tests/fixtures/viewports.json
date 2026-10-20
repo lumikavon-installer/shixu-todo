@@ -1,0 +1,65 @@
+[
+  {
+    "name": "mobile-compact",
+    "width": 360,
+    "height": 800,
+    "category": "mobile",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "mobile-standard",
+    "width": 390,
+    "height": 844,
+    "category": "mobile",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "mobile-large",
+    "width": 430,
+    "height": 932,
+    "category": "mobile",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "foldable-small-tablet",
+    "width": 600,
+    "height": 960,
+    "category": "foldable-tablet",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "tablet-portrait",
+    "width": 820,
+    "height": 1180,
+    "category": "tablet",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "tablet-landscape",
+    "width": 1024,
+    "height": 768,
+    "category": "tablet",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "laptop",
+    "width": 1366,
+    "height": 768,
+    "category": "desktop",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "desktop",
+    "width": 1440,
+    "height": 900,
+    "category": "desktop",
+    "mustAvoidHorizontalScroll": true
+  },
+  {
+    "name": "wide",
+    "width": 1920,
+    "height": 1080,
+    "category": "wide",
+    "mustAvoidHorizontalScroll": true
+  }
+]

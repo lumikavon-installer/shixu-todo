@@ -1,0 +1,6 @@
+generic-array 0.14.7
+License expression: MIT
+Repository: https://github.com/fizyk20/generic-array.git
+Exact published source: https://crates.io/api/v1/crates/generic-array/0.14.7/download
+
+crates.io package: LICENSE

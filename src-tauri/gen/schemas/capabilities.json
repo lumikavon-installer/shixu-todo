@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"拾序主窗口：仅事件监听；文件和快捷键经由校验的 Rust 命令管理。","local":true,"windows":["main"],"permissions":["core:event:allow-listen","core:event:allow-unlisten"]}}

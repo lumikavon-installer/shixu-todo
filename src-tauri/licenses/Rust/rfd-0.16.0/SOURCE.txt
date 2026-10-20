@@ -1,0 +1,6 @@
+rfd 0.16.0
+License expression: MIT
+Repository: https://github.com/PolyMeilex/rfd
+Exact published source: https://crates.io/api/v1/crates/rfd/0.16.0/download
+
+crates.io package: LICENSE

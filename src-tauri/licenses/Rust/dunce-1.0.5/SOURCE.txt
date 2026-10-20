@@ -1,0 +1,6 @@
+dunce 1.0.5
+License expression: CC0-1.0 OR MIT-0 OR Apache-2.0
+Repository: https://gitlab.com/kornelski/dunce
+Exact published source: https://crates.io/api/v1/crates/dunce/1.0.5/download
+
+crates.io package: LICENSE

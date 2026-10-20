@@ -1,0 +1,8 @@
+tauri-plugin-dialog 2.8.2
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/tauri-apps/plugins-workspace
+Exact published source: https://crates.io/api/v1/crates/tauri-plugin-dialog/2.8.2/download
+
+crates.io package: LICENSE_MIT
+crates.io package: LICENSE_APACHE-2.0
+crates.io package: LICENSE.spdx

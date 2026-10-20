@@ -1,0 +1,3219 @@
+{
+  "contract": "Both browser and native must accept/reject these identical v1 migration and v2 payloads. String field limits count UTF-16 code units, as browser maxlength does.",
+  "cases": [
+    {
+      "name": "canonical v1",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "unknown root key",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false,
+        "unexpected": true
+      }
+    },
+    {
+      "name": "unknown project key",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue",
+            "unexpected": true
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "unknown task key",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "unexpected": true
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "version zero",
+      "valid": false,
+      "state": {
+        "version": 0,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "missing version",
+      "valid": false,
+      "state": {
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "task ID blank",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": " ",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "project ID blank",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": " ",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": " ",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "task ID tab",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "\t",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "project ID tab",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "\t",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "\t",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "task ID newline",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "a\nb",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "project ID newline",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "a\nb",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "a\nb",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "task ID NUL",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "a\u0000b",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "project ID NUL",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "a\u0000b",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "a\u0000b",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "created zero",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 0,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "created safe maximum",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 9007199254740991,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "created above safe maximum",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 9007199254740992,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "created negative",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": -1,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "created fractional",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1.5,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt UTC",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13T10:00:00Z"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt milliseconds",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13T10:00:00.123Z"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt offset",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13T18:00:00+08:00"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt loose numeric",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "1"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt date only",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt missing zone",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13T10:00:00"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt impossible date",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-02-30T10:00:00Z"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt hour 24",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13T24:00:00Z"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "completedAt second 61",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": "2026-10-13T10:00:61Z"
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "missing completedAt normalized",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "missing sample normalized",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "title UTF16 exact maximum",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "title UTF16 above maximum",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "name UTF16 exact maximum",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "name UTF16 above maximum",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "notes UTF16 exact maximum",
+      "valid": true,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "notes UTF16 above maximum",
+      "valid": false,
+      "state": {
+        "version": 1,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "v2 canonical reminders and schedule",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T08:00:00+08:00"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 missing additions default",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null
+          }
+        ],
+        "sample": false
+      }
+    },
+    {
+      "name": "v2 missing schedule reminder defaults",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 future version",
+      "valid": false,
+      "state": {
+        "version": 3,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 null schedules",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": null
+      }
+    },
+    {
+      "name": "v2 unknown root field",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ],
+        "unknown": true
+      }
+    },
+    {
+      "name": "v2 duplicate schedule ID",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          },
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder null",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder \"2026-10-14T09:00:00Z\"",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T09:00:00Z"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder \"2024-02-29T23:59:59.123+08:00\"",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2024-02-29T23:59:59.123+08:00"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder \"2026-10-14t09:00:00z\"",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14t09:00:00z"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": ""
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-10-14\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-10-14T09:00\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T09:00"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-10-14T09:00:00\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T09:00:00"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-02-30T09:00:00Z\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-02-30T09:00:00Z"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-10-14T24:00:00Z\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T24:00:00Z"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-10-14T09:00:60Z\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T09:00:60Z"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder \"2026-10-14T09:00:00+24:00\"",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": "2026-10-14T09:00:00+24:00"
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder 0",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": 0
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder {}",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": {}
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid reminder true",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": true
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder minutes null",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": null,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder minutes 0",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 0,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid reminder minutes 10080",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 10080,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule equal interval",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T09:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule reversed interval",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T08:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule impossible date",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-02-30T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule invalid end date",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-13-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule invalid clock",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T24:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule seconds forbidden",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule zone forbidden",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00Z",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule empty start",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule lowercase separator",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14t09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule negative minutes",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": -1,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule too many minutes",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 10081,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule fractional minutes",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 0.5,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule string minutes",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": "15",
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule blank ID",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": " ",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule control ID",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "a\u0000b",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule long ID",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule blank title",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "﻿ ",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule long title",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule long notes",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule missing notes",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule wrong done",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": "false",
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule negative created",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule unsafe created",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 9007199254740992
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule fractional created",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 invalid schedule unknown field",
+      "valid": false,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234,
+            "project": "design"
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 schedule UTF16 limits",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "start": "2026-10-14T09:00",
+            "end": "2026-10-14T10:00",
+            "notes": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    },
+    {
+      "name": "v2 valid cross-midnight schedule",
+      "valid": true,
+      "state": {
+        "version": 2,
+        "projects": [
+          {
+            "id": "list",
+            "name": "清单",
+            "color": "blue"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "task",
+            "title": "任务",
+            "project": "list",
+            "priority": "normal",
+            "date": "2026-10-13",
+            "time": "10:00",
+            "done": false,
+            "notes": "",
+            "created": 1791885600000,
+            "completedAt": null,
+            "reminderAt": null
+          }
+        ],
+        "sample": false,
+        "schedules": [
+          {
+            "id": "schedule-1",
+            "title": "任务",
+            "start": "2024-02-29T23:59",
+            "end": "2024-03-01T00:00",
+            "notes": "line 1\nline 2",
+            "reminderMinutes": 15,
+            "done": false,
+            "created": 1234
+          }
+        ]
+      }
+    }
+  ]
+}

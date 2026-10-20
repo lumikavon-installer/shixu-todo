@@ -1,0 +1,7 @@
+regex-automata 0.4.18
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/rust-lang/regex
+Exact published source: https://crates.io/api/v1/crates/regex-automata/0.4.18/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

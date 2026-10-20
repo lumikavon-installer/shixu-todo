@@ -1,0 +1,7 @@
+serde_with_macros 3.24.0
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/jonasbb/serde_with/
+Exact published source: https://crates.io/api/v1/crates/serde_with_macros/3.24.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

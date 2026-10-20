@@ -1,0 +1,7 @@
+jiff-tzdb-platform 0.1.3
+License expression: Unlicense OR MIT
+Repository: https://github.com/BurntSushi/jiff
+Exact published source: https://crates.io/api/v1/crates/jiff-tzdb-platform/0.1.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

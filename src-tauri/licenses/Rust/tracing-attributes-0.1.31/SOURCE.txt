@@ -1,0 +1,6 @@
+tracing-attributes 0.1.31
+License expression: MIT
+Repository: https://github.com/tokio-rs/tracing
+Exact published source: https://crates.io/api/v1/crates/tracing-attributes/0.1.31/download
+
+crates.io package: LICENSE

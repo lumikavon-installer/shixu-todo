@@ -1,0 +1,6 @@
+cssparser 0.37.0
+License expression: MPL-2.0
+Repository: https://github.com/servo/rust-cssparser
+Exact published source: https://crates.io/api/v1/crates/cssparser/0.37.0/download
+
+crates.io package: LICENSE

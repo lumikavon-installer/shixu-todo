@@ -1,0 +1,7 @@
+winapi-util 0.1.11
+License expression: Unlicense OR MIT
+Repository: https://github.com/BurntSushi/winapi-util
+Exact published source: https://crates.io/api/v1/crates/winapi-util/0.1.11/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

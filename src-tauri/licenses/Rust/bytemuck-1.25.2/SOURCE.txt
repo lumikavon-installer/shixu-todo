@@ -1,0 +1,8 @@
+bytemuck 1.25.2
+License expression: Zlib OR Apache-2.0 OR MIT
+Repository: https://github.com/Lokathor/bytemuck
+Exact published source: https://crates.io/api/v1/crates/bytemuck/1.25.2/download
+
+crates.io package: LICENSE-ZLIB
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

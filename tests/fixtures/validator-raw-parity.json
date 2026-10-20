@@ -1,0 +1,65 @@
+{
+  "contract": "Raw JSON parser parity; duplicate keys are rejected even when escaped spellings decode to the same key.",
+  "cases": [
+    {
+      "name": "canonical no duplicates",
+      "valid": true,
+      "text": "{\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "duplicate root key same value",
+      "valid": false,
+      "text": "{\"version\":1,\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "duplicate root key differing values",
+      "valid": false,
+      "text": "{\"version\":0,\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "duplicate project key",
+      "valid": false,
+      "text": "{\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"gray\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "duplicate task key",
+      "valid": false,
+      "text": "{\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"first\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "escaped equivalent root key",
+      "valid": false,
+      "text": "{\"version\":1,\"vers\\u0069on\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "escaped equivalent task key",
+      "valid": false,
+      "text": "{\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"ti\\u0074le\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "escaped equivalent project key",
+      "valid": false,
+      "text": "{\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"co\\u006cor\":\"blue\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "notes containing braces quotes backslash and duplicate-looking keys",
+      "valid": true,
+      "text": "{\"version\": 1, \"projects\": [{\"id\": \"list\", \"name\": \"清单\", \"color\": \"blue\"}], \"tasks\": [{\"id\": \"task\", \"title\": \"任务\", \"project\": \"list\", \"priority\": \"normal\", \"date\": \"2026-10-13\", \"time\": \"10:00\", \"done\": false, \"notes\": \"Braces { } [ ] and quoted-looking keys: \\\"version\\\":1,\\\"version\\\":2; backslash \\\\ end\", \"created\": 1791885600000, \"completedAt\": null}], \"sample\": false}"
+    },
+    {
+      "name": "same field names across adjacent task objects",
+      "valid": true,
+      "text": "{\"version\": 1, \"projects\": [{\"id\": \"list\", \"name\": \"清单\", \"color\": \"blue\"}], \"tasks\": [{\"id\": \"task\", \"title\": \"任务\", \"project\": \"list\", \"priority\": \"normal\", \"date\": \"2026-10-13\", \"time\": \"10:00\", \"done\": false, \"notes\": \"\", \"created\": 1791885600000, \"completedAt\": null}, {\"id\": \"second\", \"title\": \"任务\", \"project\": \"list\", \"priority\": \"normal\", \"date\": \"2026-10-13\", \"time\": \"10:00\", \"done\": false, \"notes\": \"\", \"created\": 1791885600000, \"completedAt\": null}], \"sample\": false}"
+    },
+    {
+      "name": "escaped slash within notes",
+      "valid": true,
+      "text": "{\"version\":1,\"projects\":[{\"id\":\"list\",\"name\":\"清单\",\"color\":\"blue\"}],\"tasks\":[{\"id\":\"task\",\"title\":\"任务\",\"project\":\"list\",\"priority\":\"normal\",\"date\":\"2026-10-13\",\"time\":\"10:00\",\"done\":false,\"notes\":\"https:\\/\\/example.test\\/a\",\"created\":1791885600000,\"completedAt\":null}],\"sample\":false}"
+    },
+    {
+      "name": "pretty whitespace and unicode escapes",
+      "valid": true,
+      "text": "{\n   \"version\": 1,\n   \"projects\": [\n      {\n         \"id\": \"list\",\n         \"name\": \"\\u6e05\\u5355\",\n         \"color\": \"blue\"\n      }\n   ],\n   \"tasks\": [\n      {\n         \"id\": \"task\",\n         \"title\": \"\\u4efb\\u52a1\",\n         \"project\": \"list\",\n         \"priority\": \"normal\",\n         \"date\": \"2026-10-13\",\n         \"time\": \"10:00\",\n         \"done\": false,\n         \"notes\": \"\",\n         \"created\": 1791885600000,\n         \"completedAt\": null\n      }\n   ],\n   \"sample\": false\n}"
+    }
+  ]
+}

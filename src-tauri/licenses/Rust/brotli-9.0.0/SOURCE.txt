@@ -1,0 +1,7 @@
+brotli 9.0.0
+License expression: BSD-3-Clause AND MIT
+Repository: https://github.com/dropbox/rust-brotli
+Exact published source: https://crates.io/api/v1/crates/brotli/9.0.0/download
+
+crates.io package: LICENSE.MIT
+crates.io package: LICENSE.BSD-3-Clause

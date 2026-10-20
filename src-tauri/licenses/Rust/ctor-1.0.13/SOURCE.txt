@@ -1,0 +1,7 @@
+ctor 1.0.13
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/mmastrac/linktime
+Exact published source: https://crates.io/api/v1/crates/ctor/1.0.13/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

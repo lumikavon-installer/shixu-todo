@@ -1,0 +1,7 @@
+tao 0.37.1
+License expression: Apache-2.0
+Repository: https://github.com/tauri-apps/tao
+Exact published source: https://crates.io/api/v1/crates/tao/0.37.1/download
+
+crates.io package: LICENSE.spdx
+crates.io package: LICENSE

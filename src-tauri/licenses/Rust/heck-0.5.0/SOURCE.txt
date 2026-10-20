@@ -1,0 +1,7 @@
+heck 0.5.0
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/withoutboats/heck
+Exact published source: https://crates.io/api/v1/crates/heck/0.5.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

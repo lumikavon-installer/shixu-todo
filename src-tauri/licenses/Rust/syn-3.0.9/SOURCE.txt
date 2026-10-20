@@ -1,0 +1,7 @@
+syn 3.0.9
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/dtolnay/syn
+Exact published source: https://crates.io/api/v1/crates/syn/3.0.9/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

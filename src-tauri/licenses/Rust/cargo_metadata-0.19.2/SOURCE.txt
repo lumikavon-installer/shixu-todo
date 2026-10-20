@@ -1,0 +1,6 @@
+cargo_metadata 0.19.2
+License expression: MIT
+Repository: https://github.com/oli-obk/cargo_metadata
+Exact published source: https://crates.io/api/v1/crates/cargo_metadata/0.19.2/download
+
+crates.io package: LICENSE-MIT

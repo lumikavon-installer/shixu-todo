@@ -1,0 +1,53 @@
+appId: app.shixu.todo
+productName: 拾序
+artifactName: '${name}-${version}-${os}-${arch}.${ext}'
+asar: true
+npmRebuild: false
+forceCodeSigning: false
+publish: null
+directories:
+  output: release
+  buildResources: src-tauri/icons
+files:
+  - dist/**
+  - electron/**
+  - src/**
+  - package.json
+extraResources:
+  - from: src-tauri/icons
+    to: icons
+    filter:
+      - '**/*'
+win:
+  icon: src-tauri/icons/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: src-tauri/icons/icon.ico
+  uninstallerIcon: src-tauri/icons/icon.ico
+  createDesktopShortcut: true
+mac:
+  icon: src-tauri/icons/icon.icns
+  category: public.app-category.productivity
+  identity: null
+  notarize: false
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+linux:
+  icon: src-tauri/icons/icon.png
+  category: Office
+  maintainer: lumikavon
+  executableName: shixu-todo
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]

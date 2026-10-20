@@ -1,0 +1,7 @@
+same-file 1.0.6
+License expression: Unlicense/MIT
+Repository: https://github.com/BurntSushi/same-file
+Exact published source: https://crates.io/api/v1/crates/same-file/1.0.6/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

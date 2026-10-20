@@ -1,0 +1,6 @@
+zmij 1.0.23
+License expression: MIT
+Repository: https://github.com/dtolnay/zmij
+Exact published source: https://crates.io/api/v1/crates/zmij/1.0.23/download
+
+crates.io package: LICENSE-MIT

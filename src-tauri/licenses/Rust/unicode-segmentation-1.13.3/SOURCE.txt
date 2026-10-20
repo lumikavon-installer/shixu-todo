@@ -1,0 +1,8 @@
+unicode-segmentation 1.13.3
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/unicode-rs/unicode-segmentation
+Exact published source: https://crates.io/api/v1/crates/unicode-segmentation/1.13.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE
+crates.io package: COPYRIGHT

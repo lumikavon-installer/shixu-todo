@@ -1,0 +1,7 @@
+windows-link 0.2.1
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/microsoft/windows-rs
+Exact published source: https://crates.io/api/v1/crates/windows-link/0.2.1/download
+
+crates.io package: license-mit
+crates.io package: license-apache-2.0

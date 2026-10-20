@@ -1,0 +1,6 @@
+option-ext 0.2.0
+License expression: MPL-2.0
+Repository: https://github.com/soc/option-ext.git
+Exact published source: https://crates.io/api/v1/crates/option-ext/0.2.0/download
+
+crates.io package: LICENSE.txt

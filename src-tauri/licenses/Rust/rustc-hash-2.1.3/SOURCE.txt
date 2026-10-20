@@ -1,0 +1,7 @@
+rustc-hash 2.1.3
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/rust-lang/rustc-hash
+Exact published source: https://crates.io/api/v1/crates/rustc-hash/2.1.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

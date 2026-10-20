@@ -1,0 +1,7 @@
+fnv 1.0.7
+License expression: Apache-2.0 / MIT
+Repository: https://github.com/servo/rust-fnv
+Exact published source: https://crates.io/api/v1/crates/fnv/1.0.7/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

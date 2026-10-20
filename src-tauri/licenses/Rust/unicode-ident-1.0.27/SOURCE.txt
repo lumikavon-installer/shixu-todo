@@ -1,0 +1,8 @@
+unicode-ident 1.0.27
+License expression: (MIT OR Apache-2.0) AND Unicode-3.0
+Repository: https://github.com/dtolnay/unicode-ident
+Exact published source: https://crates.io/api/v1/crates/unicode-ident/1.0.27/download
+
+crates.io package: LICENSE-UNICODE
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

@@ -1,0 +1,7 @@
+equivalent 1.0.2
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/indexmap-rs/equivalent
+Exact published source: https://crates.io/api/v1/crates/equivalent/1.0.2/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

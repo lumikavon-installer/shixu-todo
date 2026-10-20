@@ -1,0 +1,7 @@
+byteorder 1.5.0
+License expression: Unlicense OR MIT
+Repository: https://github.com/BurntSushi/byteorder
+Exact published source: https://crates.io/api/v1/crates/byteorder/1.5.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

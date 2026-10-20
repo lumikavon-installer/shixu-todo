@@ -1,0 +1,7 @@
+bs58 0.5.1
+License expression: MIT/Apache-2.0
+Repository: https://github.com/Nullus157/bs58-rs
+Exact published source: https://crates.io/api/v1/crates/bs58/0.5.1/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

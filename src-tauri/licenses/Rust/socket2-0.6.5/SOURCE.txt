@@ -1,0 +1,7 @@
+socket2 0.6.5
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/rust-lang/socket2
+Exact published source: https://crates.io/api/v1/crates/socket2/0.6.5/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

@@ -1,0 +1,6 @@
+Microsoft.Web.WebView2 1.0.3800.47
+Official package: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47
+License: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47/License
+LICENSE.txt and NOTICE.txt reproduced unchanged from the official Microsoft NuGet package.
+The x64 WebView2Loader.dll in webview2-com-sys 0.39.1 is byte-identical to the official package loader.
+Loader SHA-256: 86545b66cdb0603bc26b626fb9ad610cb6e71f28d468f5ea66df23b03dda96d5

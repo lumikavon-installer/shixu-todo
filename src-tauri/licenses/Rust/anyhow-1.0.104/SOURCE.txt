@@ -1,0 +1,7 @@
+anyhow 1.0.104
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/dtolnay/anyhow
+Exact published source: https://crates.io/api/v1/crates/anyhow/1.0.104/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

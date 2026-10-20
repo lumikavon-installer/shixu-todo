@@ -1,0 +1,6 @@
+brotli-decompressor 6.0.1
+License expression: BSD-3-Clause/MIT
+Repository: https://github.com/dropbox/rust-brotli-decompressor
+Exact published source: https://crates.io/api/v1/crates/brotli-decompressor/6.0.1/download
+
+crates.io package: LICENSE

@@ -1,0 +1,7 @@
+uuid 1.28.0
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/uuid-rs/uuid
+Exact published source: https://crates.io/api/v1/crates/uuid/1.28.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

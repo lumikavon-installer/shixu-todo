@@ -1,0 +1,6 @@
+tauri-plugin 2.7.1
+License expression: Apache-2.0 OR MIT
+Exact published source: https://crates.io/api/v1/crates/tauri-plugin/2.7.1/download
+
+https://raw.githubusercontent.com/tauri-apps/tauri/30da1fd6e17de6107ecc850c95dfb16b5729f2dd/LICENSE-MIT
+https://raw.githubusercontent.com/tauri-apps/tauri/30da1fd6e17de6107ecc850c95dfb16b5729f2dd/LICENSE-APACHE-2.0

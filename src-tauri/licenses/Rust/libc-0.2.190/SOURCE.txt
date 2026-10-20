@@ -1,0 +1,7 @@
+libc 0.2.190
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/rust-lang/libc
+Exact published source: https://crates.io/api/v1/crates/libc/0.2.190/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

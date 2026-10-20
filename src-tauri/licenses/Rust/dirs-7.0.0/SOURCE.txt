@@ -1,0 +1,7 @@
+dirs 7.0.0
+License expression: MIT OR Apache-2.0
+Repository: https://codeberg.org/dirs/dirs-rs
+Exact published source: https://crates.io/api/v1/crates/dirs/7.0.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

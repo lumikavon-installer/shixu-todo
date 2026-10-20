@@ -1,0 +1,7 @@
+dpi 0.1.2
+License expression: Apache-2.0 AND MIT
+Repository: https://github.com/rust-windowing/winit
+Exact published source: https://crates.io/api/v1/crates/dpi/0.1.2/download
+
+crates.io package: LICENSE-LIBM-MIT
+crates.io package: LICENSE

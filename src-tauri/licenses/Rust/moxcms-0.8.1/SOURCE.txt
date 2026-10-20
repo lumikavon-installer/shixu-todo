@@ -1,0 +1,7 @@
+moxcms 0.8.1
+License expression: BSD-3-Clause OR Apache-2.0
+Repository: https://github.com/awxkee/moxcms.git
+Exact published source: https://crates.io/api/v1/crates/moxcms/0.8.1/download
+
+crates.io package: LICENSE.md
+crates.io package: LICENSE-APACHE.md

@@ -1,0 +1,7 @@
+dtoa 1.0.11
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/dtolnay/dtoa
+Exact published source: https://crates.io/api/v1/crates/dtoa/1.0.11/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

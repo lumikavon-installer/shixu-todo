@@ -1,0 +1,8 @@
+crossbeam-channel 0.5.17
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/crossbeam-rs/crossbeam
+Exact published source: https://crates.io/api/v1/crates/crossbeam-channel/0.5.17/download
+
+crates.io package: LICENSE-THIRD-PARTY
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

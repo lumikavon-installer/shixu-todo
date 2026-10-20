@@ -1,0 +1,7 @@
+servo_arc 0.4.3
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/servo/stylo
+Exact published source: https://crates.io/api/v1/crates/servo_arc/0.4.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

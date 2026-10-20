@@ -1,0 +1,8 @@
+muda 0.20.0
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/tauri-apps/muda
+Exact published source: https://crates.io/api/v1/crates/muda/0.20.0/download
+
+crates.io package: LICENSE.spdx
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

@@ -1,0 +1,6 @@
+darling_core 0.24.1
+License expression: MIT
+Repository: https://github.com/TedDriggs/darling
+Exact published source: https://crates.io/api/v1/crates/darling_core/0.24.1/download
+
+crates.io package: LICENSE

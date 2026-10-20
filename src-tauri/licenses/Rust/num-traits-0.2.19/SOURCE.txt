@@ -1,0 +1,7 @@
+num-traits 0.2.19
+License expression: MIT OR Apache-2.0
+Repository: https://github.com/rust-num/num-traits
+Exact published source: https://crates.io/api/v1/crates/num-traits/0.2.19/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

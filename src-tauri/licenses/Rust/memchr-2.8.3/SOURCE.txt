@@ -1,0 +1,7 @@
+memchr 2.8.3
+License expression: Unlicense OR MIT
+Repository: https://github.com/BurntSushi/memchr
+Exact published source: https://crates.io/api/v1/crates/memchr/2.8.3/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

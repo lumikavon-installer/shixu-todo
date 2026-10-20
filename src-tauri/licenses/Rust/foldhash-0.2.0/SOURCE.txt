@@ -1,0 +1,6 @@
+foldhash 0.2.0
+License expression: Zlib
+Repository: https://github.com/orlp/foldhash
+Exact published source: https://crates.io/api/v1/crates/foldhash/0.2.0/download
+
+crates.io package: LICENSE

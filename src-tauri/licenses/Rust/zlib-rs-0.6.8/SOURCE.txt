@@ -1,0 +1,6 @@
+zlib-rs 0.6.8
+License expression: Zlib
+Repository: https://github.com/trifectatechfoundation/zlib-rs
+Exact published source: https://crates.io/api/v1/crates/zlib-rs/0.6.8/download
+
+crates.io package: LICENSE

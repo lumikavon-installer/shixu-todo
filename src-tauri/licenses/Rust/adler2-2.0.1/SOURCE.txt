@@ -1,0 +1,8 @@
+adler2 2.0.1
+License expression: 0BSD OR MIT OR Apache-2.0
+Repository: https://github.com/oyvindln/adler2
+Exact published source: https://crates.io/api/v1/crates/adler2/2.0.1/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE
+crates.io package: LICENSE-0BSD

@@ -1,0 +1,6 @@
+cargo_toml 1.0.1
+License expression: Apache-2.0 OR MIT
+Repository: https://gitlab.com/lib.rs/cargo_toml
+Exact published source: https://crates.io/api/v1/crates/cargo_toml/1.0.1/download
+
+crates.io package: LICENSE

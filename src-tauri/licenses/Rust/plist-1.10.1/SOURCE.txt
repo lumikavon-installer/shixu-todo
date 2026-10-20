@@ -1,0 +1,6 @@
+plist 1.10.1
+License expression: MIT
+Repository: https://github.com/ebarnard/rust-plist/
+Exact published source: https://crates.io/api/v1/crates/plist/1.10.1/download
+
+crates.io package: LICENCE

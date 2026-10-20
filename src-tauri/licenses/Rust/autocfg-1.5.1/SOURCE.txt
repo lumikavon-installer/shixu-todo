@@ -1,0 +1,7 @@
+autocfg 1.5.1
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/cuviper/autocfg
+Exact published source: https://crates.io/api/v1/crates/autocfg/1.5.1/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

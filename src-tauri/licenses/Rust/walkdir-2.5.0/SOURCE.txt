@@ -1,0 +1,7 @@
+walkdir 2.5.0
+License expression: Unlicense/MIT
+Repository: https://github.com/BurntSushi/walkdir
+Exact published source: https://crates.io/api/v1/crates/walkdir/2.5.0/download
+
+crates.io package: LICENSE-MIT
+crates.io package: COPYING

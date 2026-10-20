@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "design",
+      "name": "产品设计",
+      "color": "blue"
+    },
+    {
+      "id": "work",
+      "name": "工作计划",
+      "color": "green"
+    },
+    {
+      "id": "life",
+      "name": "日常生活",
+      "color": "ochre"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "qa-seed-1",
+      "title": "完成桌面端首页设计",
+      "project": "design",
+      "priority": "high",
+      "date": "2026-10-13",
+      "time": "14:00",
+      "done": false,
+      "notes": "梳理信息层级，完成任务列表和日历区域的设计。",
+      "created": 1791885600000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-2",
+      "title": "整理本周项目反馈",
+      "project": "work",
+      "priority": "high",
+      "date": "2026-10-12",
+      "time": "",
+      "done": false,
+      "notes": "把需要跟进的意见整理成可执行的小任务。",
+      "created": 1791885599000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-3",
+      "title": "和开发同事对齐交互细节",
+      "project": "design",
+      "priority": "normal",
+      "date": "2026-10-13",
+      "time": "16:00",
+      "done": false,
+      "notes": "重点确认任务完成、编辑和空状态。",
+      "created": 1791885598000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-4",
+      "title": "读 20 页《设计心理学》",
+      "project": "life",
+      "priority": "low",
+      "date": "2026-10-13",
+      "time": "20:30",
+      "done": false,
+      "notes": "",
+      "created": 1791885597000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-5",
+      "title": "把散落的灵感整理进笔记",
+      "project": "life",
+      "priority": "normal",
+      "date": "2026-10-13",
+      "time": "",
+      "done": false,
+      "notes": "",
+      "created": 1791885596000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-6",
+      "title": "预约周末的运动课程",
+      "project": "life",
+      "priority": "low",
+      "date": "2026-10-13",
+      "time": "",
+      "done": false,
+      "notes": "",
+      "created": 1791885595000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-7",
+      "title": "梳理今天的工作安排",
+      "project": "work",
+      "priority": "normal",
+      "date": "2026-10-13",
+      "time": "",
+      "done": true,
+      "notes": "",
+      "created": 1791885594000,
+      "completedAt": "2026-10-13T10:00:00.000Z"
+    },
+    {
+      "id": "qa-seed-8",
+      "title": "晨间散步 20 分钟",
+      "project": "life",
+      "priority": "low",
+      "date": "2026-10-13",
+      "time": "",
+      "done": true,
+      "notes": "",
+      "created": 1791885593000,
+      "completedAt": "2026-10-13T10:00:00.000Z"
+    },
+    {
+      "id": "qa-seed-9",
+      "title": "梳理下一版产品需求",
+      "project": "work",
+      "priority": "normal",
+      "date": "2026-10-14",
+      "time": "10:00",
+      "done": false,
+      "notes": "",
+      "created": 1791885592000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-10",
+      "title": "打磨作品集的项目介绍",
+      "project": "design",
+      "priority": "normal",
+      "date": "2026-10-15",
+      "time": "",
+      "done": false,
+      "notes": "",
+      "created": 1791885591000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-11",
+      "title": "给家里的植物浇水",
+      "project": "life",
+      "priority": "low",
+      "date": "2026-10-16",
+      "time": "",
+      "done": false,
+      "notes": "",
+      "created": 1791885590000,
+      "completedAt": null
+    },
+    {
+      "id": "qa-seed-12",
+      "title": "试试一个想了很久的点子",
+      "project": "life",
+      "priority": "low",
+      "date": "",
+      "time": "",
+      "done": false,
+      "notes": "先记下来，等一个合适的时机。",
+      "created": 1791885589000,
+      "completedAt": null
+    }
+  ],
+  "sample": true
+}

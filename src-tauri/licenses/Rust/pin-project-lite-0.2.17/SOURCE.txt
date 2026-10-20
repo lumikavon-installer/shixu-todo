@@ -1,0 +1,7 @@
+pin-project-lite 0.2.17
+License expression: Apache-2.0 OR MIT
+Repository: https://github.com/taiki-e/pin-project-lite
+Exact published source: https://crates.io/api/v1/crates/pin-project-lite/0.2.17/download
+
+crates.io package: LICENSE-MIT
+crates.io package: LICENSE-APACHE

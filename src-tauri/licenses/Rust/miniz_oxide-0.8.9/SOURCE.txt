@@ -1,0 +1,9 @@
+miniz_oxide 0.8.9
+License expression: MIT OR Zlib OR Apache-2.0
+Repository: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+Exact published source: https://crates.io/api/v1/crates/miniz_oxide/0.8.9/download
+
+crates.io package: LICENSE-ZLIB.md
+crates.io package: LICENSE-MIT.md
+crates.io package: LICENSE-APACHE.md
+crates.io package: LICENSE
