@@ -82,6 +82,6 @@ jobs:
           if [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
             notes_args=(--notes-file "docs/releases/$RELEASE_TAG.md")
           fi
-          gh release create "$RELEASE_TAG" --verify-tag --draft --title "拾序 $RELEASE_TAG" "${notes_args[@]}"
+          gh release create "$RELEASE_TAG" --verify-tag --draft --title "TODO清单 $RELEASE_TAG" "${notes_args[@]}"
           gh release upload "$RELEASE_TAG" release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/SHA256SUMS
           gh release edit "$RELEASE_TAG" --draft=false

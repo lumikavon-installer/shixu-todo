@@ -9,7 +9,7 @@ const MAX_BYTES = 6 * 1024 * 1024;
 const TIMEOUT_MS = 5000;
 const READS = new Set(['system.ping', 'projects.list', 'tasks.list', 'tasks.get', 'schedules.list', 'schedules.get', 'stats.get']);
 const WRITES = new Set(['tasks.create', 'tasks.update', 'tasks.complete', 'tasks.delete', 'schedules.create', 'schedules.update', 'schedules.complete', 'schedules.delete']);
-const HELP = `拾序本地自动化客户端（Node.js >=22，无外部依赖）
+const HELP = `TODO清单本地自动化客户端（Node.js >=22，无外部依赖）
 用法：node scripts/shixu.mjs <method> [--params <JSON>|--params-file <path>|--stdin]
        [--discovery <path> | --socket <endpoint> --token-file <path>]
        node scripts/shixu.mjs --help
@@ -152,7 +152,7 @@ function exchange(endpoint, token, method, params) {
       sent = true;
       socket.write(request);
     });
-    socket.on('error', () => finish(new ClientError('CONNECTION_FAILED', '无法连接本地自动化服务或连接中断；请检查拾序是否运行及发现文件是否过期。', 3)));
+    socket.on('error', () => finish(new ClientError('CONNECTION_FAILED', '无法连接本地自动化服务或连接中断；请检查TODO清单是否运行及发现文件是否过期。', 3)));
     socket.once('end', () => finish(new ClientError('INCOMPLETE_RESPONSE', '服务端在完整换行响应前关闭连接。', 3)));
     socket.once('close', () => finish(new ClientError('INCOMPLETE_RESPONSE', '连接关闭，未收到有效响应。', 3)));
     socket.on('data', chunk => {

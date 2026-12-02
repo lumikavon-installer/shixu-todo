@@ -1,5 +1,5 @@
 appId: app.shixu.todo
-productName: 拾序
+productName: TODO清单
 artifactName: '${name}-${version}-${os}-${arch}.${ext}'
 asar: true
 npmRebuild: false
@@ -9,23 +9,36 @@ directories:
   output: release
   buildResources: src-tauri/icons
 files:
+  - '!electron/native/**'
   - dist/**
   - electron/**
   - src/**
   - package.json
 extraResources:
+  - from: vendor/ai-config-sync/LICENSE
+    to: licenses/ai-config-sync/LICENSE
+  - from: THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
+  - from: electron/native
+    to: config-sync
+    filter:
+      - 'shixu-config-sync*'
   - from: src-tauri/icons
     to: icons
     filter:
       - '**/*'
 win:
   icon: src-tauri/icons/icon.ico
+  extraResources:
+    - from: electron/native/shixu-todo-cli.exe
+      to: cli/shixu-todo-cli.exe
   target:
     - target: nsis
       arch: [x64]
 nsis:
   oneClick: false
-  perMachine: false
+  perMachine: true
+  include: scripts/installer-cli.nsh
   allowToChangeInstallationDirectory: true
   installerIcon: src-tauri/icons/icon.ico
   uninstallerIcon: src-tauri/icons/icon.ico
@@ -46,8 +59,14 @@ linux:
   category: Office
   maintainer: lumikavon
   executableName: shixu-todo
+  extraResources:
+    - from: electron/native/shixu-todo-cli
+      to: cli/shixu-todo-cli
   target:
     - target: AppImage
       arch: [x64]
     - target: deb
       arch: [x64]
+deb:
+  afterInstall: electron/native/deb-cli-install.sh
+  afterRemove: electron/native/deb-cli-remove.sh

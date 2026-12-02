@@ -43,6 +43,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
       - name: Verify release tag and version
         shell: bash
@@ -120,6 +121,6 @@ jobs:
           if [[ -f "source/docs/releases/$tag.md" ]]; then
             notes_args=(--notes-file "source/docs/releases/$tag.md")
           fi
-          gh release create "$tag" --verify-tag --draft --title "拾序 $tag" "${notes_args[@]}"
+          gh release create "$tag" --verify-tag --draft --title "TODO清单 $tag" "${notes_args[@]}"
           gh release upload "$tag" release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/SHA256SUMS
           gh release edit "$tag" --draft=false

@@ -13,6 +13,24 @@
 
 ## Agent 与第三方客户端
 
+Windows 安装器将独立命令安装到 `%SystemRoot%\System32\shixu-todo-cli.exe`；DEB 安装包将命令安装到 `/usr/local/bin/shixu-todo-cli`。安装和卸载需要管理员权限。命令内含运行时，无需另装 Node.js 或 npm 包；启动拾序后即可运行：
+
+```sh
+shixu-todo-cli --help
+shixu-todo-cli system.ping
+shixu-todo-cli tasks.list --params-file request.json
+```
+
+它使用下文相同的认证、参数和退出码。Windows 安装器需要管理员权限，仅删除与安装目录内原件相同的命令；DEB 将程序放在应用目录，并在 `/usr/local/bin` 创建链接，卸载时只移除该链接。如果目标位置已有其他文件或链接，安装会失败，需先由管理员处理。Linux AppImage 是便携文件，不会自动安装命令，但包含可手动提取的独立客户端：
+
+```sh
+./shixu-todo-*.AppImage --appimage-extract 'resources/cli/shixu-todo-cli'
+./squashfs-root/resources/cli/shixu-todo-cli --help
+# 可选：将文件复制到自己的 ~/.local/bin，再确保该目录位于 PATH。
+```
+
+macOS 安装包目前不提供系统命令。构建 Windows 或 Linux 安装包时，需在对应系统及架构上使用 Node.js 22 以上运行 `npm run package:desktop`，以生成对应平台的独立可执行文件。
+
 从 GitHub Release 下载 `shixu-socket-0.0.2.zip`，解压后将 `shixu-socket/` 放入 Agent 的技能目录，例如项目 `.agents/skills/`。客户端只需要 Node.js 22+，不需要安装 npm 依赖。
 
 源码中可直接运行：

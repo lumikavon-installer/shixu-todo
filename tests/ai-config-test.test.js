@@ -24,6 +24,36 @@ function writeSaved(file) {
   return original;
 }
 
+test('manager-encrypted keys are never sent as credentials or rewritten', async t => {
+  let requests = 0;
+  const { service, file } = setup(t, { fetchImpl: async () => { requests++; return completion(); } });
+  const original = writeSaved(file).replace(SECRET, 'ENC(v1:synthetic-ciphertext)');
+  fs.writeFileSync(file, original);
+  assert.throws(() => service.getConfig());
+  assert.throws(() => service.saveConfig({ ...form, apiKey: '' }));
+  await assert.rejects(service.testConfig({ ...form, apiKey: '' }));
+  assert.equal(requests, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), original);
+});
+
+test('AI sync preserves unrelated YAML, supports clearing a key and rejects stale or extra fields', t => {
+  const { service, file } = setup(t);
+  writeSaved(file);
+  fs.appendFileSync(file, '    extra: preserve\n');
+  const { digest } = createRequire(import.meta.url)('../electron/config-sync.js');
+  const current = service.syncRead();
+  const expected = digest(current);
+  const next = { baseUrl: 'https://example.test/new', model: 'new-model', apiKey: '' };
+  service.syncApply(next, expected);
+  assert.deepEqual(service.syncRead(), next);
+  const text = fs.readFileSync(file, 'utf8');
+  assert.match(text, /other: keep/);
+  assert.match(text, /extra: preserve/);
+  assert.throws(() => service.syncApply(current, expected), /SYNC_LOCAL_CHANGED/);
+  assert.throws(() => service.syncApply({ ...next, extra: SECRET }, digest(next)), error => !error.message.includes(SECRET));
+  assert.equal(fs.readFileSync(file, 'utf8'), text);
+});
+
 test('testConfig sends only a minimal completion using unsaved form and never saves', async t => {
   const calls = [];
   const { service, file, home } = setup(t, { fetchImpl: async (url, options) => {

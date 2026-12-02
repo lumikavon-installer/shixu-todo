@@ -313,13 +313,24 @@ test('DOM: fused window controls render in native, stay hidden in browser previe
   assert.equal(preview.get('#windowControls').hidden, true);
 });
 
-test('DOM: window control clicks and topbar double-click reach native commands', async t => {
-  const ui = await withApp(t, { native: windowNative(false) });
+test('DOM: window controls and Electron breadcrumb double-click toggle maximize without affecting buttons', async t => {
+  const ui = await withApp(t, { native: windowNative(false), electron: true });
   await ui.click('#winMinimize'); await ui.click('#winToggleMax'); await ui.click('#winClose');
   ui.get('.topbar').dispatchEvent(new ui.window.MouseEvent('dblclick', { bubbles: true }));
   await flush();
   for (const cmd of ['window_minimize', 'window_toggle_maximize', 'window_close']) assert.ok(ui.nativeCalls.some(x => x.command === cmd), cmd);
-  assert.ok(ui.nativeCalls.filter(x => x.command === 'window_toggle_maximize').length >= 2, 'dblclick toggles maximize');
+  assert.equal(ui.nativeCalls.filter(x => x.command === 'window_toggle_maximize').length, 1, 'Electron handles draggable-region double-click natively');
+  ui.get('#breadcrumbTitle').dispatchEvent(new ui.window.MouseEvent('dblclick', { bubbles: true }));
+  await flush();
+  assert.equal(ui.nativeCalls.filter(x => x.command === 'window_toggle_maximize').length, 2, 'Electron breadcrumb toggles maximize');
+  const count = ui.nativeCalls.filter(x => x.command === 'window_toggle_maximize').length;
+  ui.get('#winToggleMax').dispatchEvent(new ui.window.MouseEvent('dblclick', { bubbles: true }));
+  await flush();
+  assert.equal(ui.nativeCalls.filter(x => x.command === 'window_toggle_maximize').length, count, 'button double-click is not a titlebar double-click');
+  const tauri = await withApp(t, { native: windowNative(false) });
+  tauri.get('.topbar').dispatchEvent(new tauri.window.MouseEvent('dblclick', { bubbles: true }));
+  await flush();
+  assert.equal(tauri.nativeCalls.filter(x => x.command === 'window_toggle_maximize').length, 0, 'Tauri owns its drag-region double-click');
 });
 
 test('DOM: maximized native state restyles toggle and removes window rounding', async t => {

@@ -66,7 +66,7 @@ async function host(t, packaged = false) {
     loadURL(url) { this.webContents.mainFrame.url = url; return Promise.resolve(); }
     loadFile(file) { return this.loadURL(pathToFileURL(file).href); }
     isDestroyed() { return false; } isMinimized() { return false; } isMaximized() { return false; } isFullScreen() { return false; }
-    getBounds() { return { width: 1000, height: 800 }; } getPosition() { return [0, 0]; } getSize() { return [1000, 800]; }
+    getBounds() { return { x: 0, y: 0, width: 1000, height: 800 }; } getNormalBounds() { return this.getBounds(); } getPosition() { return [0, 0]; } getSize() { return [1000, 800]; }
     center() {} show() {} hide() {} setShape() {} setIcon() {}
   }
   class Tray extends EventEmitter { setToolTip() {} setContextMenu() {} }
@@ -88,6 +88,7 @@ async function host(t, packaged = false) {
     if (name === "./tray-host.js") return { trayHostAvailable: () => true };
     if (name === "./startup.js") return { createStartupManager: () => ({ supported: false }) };
     if (name === "./local-api.js") return { startLocalApi: async () => ({ closeSync() {} }) };
+    if (name === "./config-sync.js") return { createConfigSync: () => ({ localChanged() {}, close: async () => {} }), merge() {} };
     if (name === "./ai.js") return { createAiService: () => ({ testConfig: config => { tested = config; return { model: config.model, elapsedMs: 4 }; } }) };
     if (name === "./reminder-sound.js") return { ...audio, createReminderSound: () => audio.createReminderSound({ platform: "win32", run: (program, args, _options, done) => { calls.push({ program, args }); done(null); } }) };
     if (name === "./reminders.js") return { createReminderScheduler: options => (scheduler = createReminderScheduler({ ...options, now: () => clock })) };

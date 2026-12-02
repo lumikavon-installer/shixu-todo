@@ -22,7 +22,7 @@ async function bundle() {
 export const KEY = 'shixu-todo-v1';
 export const seed = JSON.parse(await fs.readFile(path.join(ROOT, 'tests/fixtures/reference-seed-v1.json'), 'utf8'));
 export const flush = async () => { for (let i = 0; i < 4; i++) await new Promise(resolve => setTimeout(resolve, 0)); };
-export async function app({ state = seed, raw, width = 1440, failRead = false, native = null, navigationRaw } = {}) {
+export async function app({ state = seed, raw, width = 1440, failRead = false, native = null, electron = false, navigationRaw, taskViewRaw } = {}) {
   const errors = [], downloads = [], blobs = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
@@ -30,11 +30,12 @@ export async function app({ state = seed, raw, width = 1440, failRead = false, n
   const w = dom.window;
   const nativeEvents = new Map(), nativeCalls = [];
   if (native) {
-    w.__TAURI_INTERNALS__ = {};
     w.__QA_NATIVE__ = {
       invoke: async (command, args) => { nativeCalls.push({ command, args }); return native(command, args); },
       listen: async (name, callback) => { nativeEvents.set(name, callback); return () => nativeEvents.delete(name); },
     };
+    if (electron) w.electronAPI = { invoke: w.__QA_NATIVE__.invoke, on: w.__QA_NATIVE__.listen };
+    else w.__TAURI_INTERNALS__ = {};
   }
   w.TextEncoder = TextEncoder;
   w.TextDecoder = TextDecoder;
@@ -51,6 +52,7 @@ export async function app({ state = seed, raw, width = 1440, failRead = false, n
   if (raw !== undefined) w.localStorage.setItem(KEY, raw);
   else if (state !== null) w.localStorage.setItem(KEY, JSON.stringify(state));
   if (navigationRaw !== undefined) w.localStorage.setItem('shixu-navigation-v1', navigationRaw);
+  if (taskViewRaw !== undefined) w.localStorage.setItem('shixu-task-view-v1', taskViewRaw);
   if (failRead) w.Storage.prototype.getItem = () => { throw new Error('QA denied localStorage'); };
   w.eval(await bundle());
   await flush();

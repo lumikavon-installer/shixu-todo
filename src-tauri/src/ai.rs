@@ -97,12 +97,35 @@ impl AiService {
 
     pub fn save_config(&self, input: ConfigInput) -> Result<ConfigStatus, String> {
         let _guard = self.transaction.lock().map_err(|_| CONFIG_ERROR)?;
+        self.save_locked(input, None)
+    }
+
+    pub(crate) fn sync_read(&self) -> Result<Value, String> {
+        let _guard = self.transaction.lock().map_err(|_| "SYNC_BUSY")?;
+        let creds = credentials(&read_config(&self.path).map_err(|_| "SYNC_CONFIG")?.1).map_err(|_| "SYNC_CONFIG")?;
+        Ok(json!({"baseUrl": creds.base_url, "model": creds.model, "apiKey": creds.api_key}))
+    }
+
+    pub(crate) fn sync_apply(&self, value: Value, expected: &str) -> Result<(), String> {
+        if value.as_object().is_none_or(|map| map.len() != 3 || !map.contains_key("apiKey")) { return Err("SYNC_CONFIG".into()); }
+        let input: ConfigInput = serde_json::from_value(value).map_err(|_| "SYNC_CONFIG")?;
+        let _guard = self.transaction.lock().map_err(|_| "SYNC_BUSY")?;
+        self.save_locked(input, Some(expected)).map(|_| ()).map_err(|error| {
+            if error == "SYNC_LOCAL_CHANGED" { error } else { "SYNC_CONFIG".into() }
+        })
+    }
+
+    fn save_locked(&self, input: ConfigInput, expected: Option<&str>) -> Result<ConfigStatus, String> {
         let (original, mut yaml) = read_config(&self.path)?;
         let previous = credentials(&yaml)?;
+        if let Some(expected) = expected {
+            let current = json!({"baseUrl": previous.base_url, "model": previous.model, "apiKey": previous.api_key});
+            if ai_config_sync::digest(&current)? != expected { return Err("SYNC_LOCAL_CHANGED".into()); }
+        }
         let updated = Credentials {
             base_url: input.base_url.trim().into(),
             model: input.model.trim().into(),
-            api_key: if input.api_key.trim().is_empty() {
+            api_key: if expected.is_none() && input.api_key.trim().is_empty() {
                 previous.api_key
             } else {
                 input.api_key.trim().into()
@@ -277,6 +300,9 @@ fn credentials(yaml: &Yaml) -> Result<Credentials, String> {
 }
 
 fn validate_config(creds: &Credentials) -> Result<(), String> {
+    if creds.api_key.starts_with("ENC(") {
+        return Err("AI 配置使用管理器加密密钥，当前应用无法直接读取；请通过 AI Config Manager 管理。".into());
+    }
     if creds.model.len() > 256
         || creds.model.chars().any(char::is_control)
         || creds.api_key.len() > 8192
@@ -696,6 +722,37 @@ mod tests {
         io::{Read, Write},
         net::TcpListener,
     };
+
+    #[test]
+    fn manager_encrypted_key_is_not_used_or_overwritten() {
+        let dir = tempfile::tempdir().unwrap();
+        let service = AiService::new(dir.path().into());
+        fs::create_dir_all(service.path.parent().unwrap()).unwrap();
+        let original = "ai:\n  openai:\n    base_url: https://example.test/v1\n    model: test\n    api_key: ENC(v1:synthetic)\n";
+        fs::write(&service.path, original).unwrap();
+        assert!(service.get_config().is_err());
+        assert!(service.save_config(ConfigInput { base_url: String::new(), model: String::new(), api_key: String::new() }).is_err());
+        assert_eq!(fs::read_to_string(&service.path).unwrap(), original);
+    }
+
+    #[test]
+    fn sync_ai_preserves_other_fields_and_rejects_stale_or_invalid_updates() {
+        let dir = tempfile::tempdir().unwrap();
+        let service = AiService::new(dir.path().into());
+        fs::create_dir_all(service.path.parent().unwrap()).unwrap();
+        fs::write(&service.path, "other: keep\nai:\n  openai:\n    base_url: https://example.test/v1\n    model: old\n    api_key: synthetic-secret\n    extra: preserved\n").unwrap();
+        let current = service.sync_read().unwrap();
+        let expected = ai_config_sync::digest(&current).unwrap();
+        let next = json!({"baseUrl":"https://example.test/v2", "model":"new", "apiKey":""});
+        service.sync_apply(next.clone(), &expected).unwrap();
+        let (_, yaml) = read_config(&service.path).unwrap();
+        assert_eq!(yaml["other"], Yaml::from("keep"));
+        assert_eq!(yaml["ai"]["openai"]["extra"], Yaml::from("preserved"));
+        assert_eq!(service.sync_read().unwrap(), next);
+        assert_eq!(service.sync_apply(current, &expected).unwrap_err(), "SYNC_LOCAL_CHANGED");
+        let digest = ai_config_sync::digest(&next).unwrap();
+        assert_eq!(service.sync_apply(json!({"baseUrl":"", "model":"", "apiKey":"", "other":true}), &digest).unwrap_err(), "SYNC_CONFIG");
+    }
 
     #[test]
     fn config_backups_unrelated_entries_and_blank_key() {

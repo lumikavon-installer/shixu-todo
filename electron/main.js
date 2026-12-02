@@ -1,4 +1,4 @@
-// Electron desktop host for 拾序 (Shixu TODO), mirroring the Tauri backend.
+// Electron desktop host for TODO清单 (Shixu TODO), mirroring the Tauri backend.
 // Loads the Vite dev server in development or dist/index.html in production.
 const { app, BrowserWindow, Tray, Menu, dialog, ipcMain, globalShortcut, nativeImage, Notification, screen } = require("electron");
 const path = require("node:path");
@@ -13,7 +13,9 @@ const { createReminderScheduler } = require("./reminders.js");
 const { createAutomationService, AutomationError } = require("./automation.js");
 const { startLocalApi } = require("./local-api.js");
 const { createStartupManager } = require("./startup.js");
+const { createConfigSync, merge: mergeSyncSettings } = require("./config-sync.js");
 const { trayHostAvailable } = require("./tray-host.js");
+const { recoverGeometry } = require("./window-state.js");
 const startup = createStartupManager({ app });
 const { DEFAULT_SETTINGS, normalizeSettings, createReminderSound } = require("./reminder-sound.js");
 const reminderSound = createReminderSound();
@@ -27,6 +29,8 @@ let stateCodec;
 let aiService;
 let reminderScheduler;
 let localApi;
+let configSync;
+let commitSettings;
 
 const MAX_STATE_BYTES = 5 * 1024 * 1024;
 const STATE_FILE = "state.json";
@@ -301,6 +305,7 @@ function validateSettings(s) {
 }
 function validateGeometry(g) {
   if (!g || typeof g !== "object") throw new Error("窗口位置 JSON 格式无效");
+  if (![g.x, g.y, g.width, g.height].every(Number.isSafeInteger)) throw new Error("窗口坐标无效");
   if (!(g.width >= 320 && g.width <= 16384 && g.height >= 240 && g.height <= 16384)) {
     throw new Error("保存的窗口尺寸超出支持范围");
   }
@@ -326,6 +331,7 @@ function runtimeStatus() {
 // ---------- window / tray ----------
 
 let windowRevealed = false;
+let windowShapeKey = "";
 function iconPath(name) {
   // dev: <root>/src-tauri/icons ; packaged: <resources>/icons (extraResources)
   const candidates = [
@@ -338,8 +344,9 @@ function iconPath(name) {
 }
 
 function createWindow() {
+  windowShapeKey = "";
   mainWindow = new BrowserWindow({
-    title: "拾序 · 轻轻记下，慢慢完成",
+    title: "TODO清单",
     width: 1440,
     height: 960,
     minWidth: 360,
@@ -347,8 +354,10 @@ function createWindow() {
     center: true,
     show: false,
     frame: false,
-    transparent: true,
+    // Windows transparent windows cannot report/restore their native maximized state.
+    transparent: process.platform !== "win32",
     backgroundColor: "#00000000",
+    icon: process.platform === "linux" ? iconPath("icon.png") || undefined : undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -390,7 +399,7 @@ function createWindow() {
   for (const event of ["resize", "maximize", "unmaximize", "enter-full-screen", "leave-full-screen", "show"]) {
     mainWindow.on(event, applyWindowShape);
   }
-  screen.on("display-metrics-changed", applyWindowShape);
+  screen.on("display-metrics-changed", () => { windowShapeKey = ""; applyWindowShape(); });
 
   let geoTimer = null;
   const deferGeo = () => {
@@ -399,53 +408,49 @@ function createWindow() {
   };
   mainWindow.on("move", deferGeo);
   mainWindow.on("resize", deferGeo);
+  mainWindow.on("maximize", deferGeo);
+  mainWindow.on("unmaximize", deferGeo);
 
   mainWindow.on("close", (e) => {
     if (quitting) return;
     e.preventDefault();
-    if (store.settings.closeToTray && trayAvailable) {
-      persistGeometry();
-      mainWindow.hide();
-    } else {
-      requestQuit();
-    }
+    if (store.settings.closeToTray) conceal();
+    else requestQuit();
   });
 }
 
 function applyWindowShape() {
   if (!mainWindow || mainWindow.isDestroyed() || !["win32", "linux"].includes(process.platform)) return;
   try {
-    if (mainWindow.isMaximized() || mainWindow.isFullScreen()) mainWindow.setShape([]);
-    else {
-      const { width, height } = mainWindow.getBounds();
-      mainWindow.setShape(roundedShape(width, height));
-    }
-  } catch { warn("当前桌面环境无法应用原生圆角，页面圆角仍有效。"); }
+    const full = mainWindow.isMaximized() || mainWindow.isFullScreen();
+    const { width, height } = mainWindow.getBounds();
+    const key = full ? "full" : `${width}x${height}`;
+    if (key === windowShapeKey) return;
+    windowShapeKey = key;
+    mainWindow.setShape(full ? [] : roundedShape(width, height));
+  } catch {
+    windowShapeKey = "";
+    warn("当前桌面环境无法应用原生圆角，页面圆角仍有效。");
+  }
 }
 
 function currentMonitorBounds() {
   const { screen } = require("electron");
   return screen.getAllDisplays().map((d) => d.workArea);
 }
-function restoreGeometry({ maximize = true } = {}) {
-  if (!mainWindow || store.geometry) {
-    const g = store.geometry;
-    if (!g) {
-      mainWindow.center();
-      return;
-    }
-    const areas = currentMonitorBounds();
-    const inside = areas.some(
-      (a) => g.x + 80 >= a.x && g.x + 80 <= a.x + a.width && g.y + 80 >= a.y && g.y + 80 <= a.y + a.height,
-    );
-    if (!inside) {
-      mainWindow.center();
-      return;
-    }
+function restoreGeometry({ maximize = true, current = false } = {}) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const g = current ? mainWindow.getNormalBounds() : store.geometry || mainWindow.getNormalBounds();
+  if (g) {
+    const bounds = recoverGeometry(g, currentMonitorBounds());
+    if (!bounds) return;
     try {
-      mainWindow.setSize(Math.max(360, g.width), Math.max(450, g.height));
-      mainWindow.setPosition(g.x, g.y);
-      if (maximize && g.maximized) mainWindow.maximize();
+      const before = mainWindow.getNormalBounds();
+      if (Object.keys(bounds).some(key => bounds[key] !== before[key])) {
+        mainWindow.setMinimumSize(Math.min(360, bounds.width), Math.min(450, bounds.height));
+        mainWindow.setBounds(bounds);
+      }
+      if (!current && maximize && g.maximized) mainWindow.maximize();
     } catch {}
     return;
   }
@@ -455,18 +460,9 @@ function persistGeometry() {
   if (!windowRevealed || !mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) return;
   try {
     const maximized = mainWindow.isMaximized();
-    if (maximized || mainWindow.isFullScreen()) {
-      if (store.geometry) {
-        const g = { ...store.geometry, maximized };
-        atomicWrite(p(GEOMETRY_FILE), Buffer.from(JSON.stringify(g, null, 2), "utf8"));
-        store.geometry = g;
-      }
-      return;
-    }
-    const [x, y] = mainWindow.getPosition();
-    const [width, height] = mainWindow.getSize();
+    const { x, y, width, height } = mainWindow.getNormalBounds();
     if (!width || !height) return;
-    const g = { x, y, width, height, maximized: false };
+    const g = { x, y, width, height, maximized };
     validateGeometry(g);
     atomicWrite(p(GEOMETRY_FILE), Buffer.from(JSON.stringify(g, null, 2), "utf8"));
     store.geometry = g;
@@ -477,8 +473,10 @@ function persistGeometry() {
 
 function reveal() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
+  const firstReveal = !windowRevealed;
   windowRevealed = true;
-  restoreGeometry();
+  if (firstReveal) restoreGeometry();
+  else if (!mainWindow.isMaximized() && !mainWindow.isFullScreen()) restoreGeometry({ current: true });
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
   mainWindow.focus();
@@ -486,6 +484,10 @@ function reveal() {
 function conceal() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   persistGeometry();
+  if (trayAvailable && !trayHostAvailable()) {
+    trayAvailable = false;
+    warn("系统托盘宿主不可用，已保留任务栏窗口，避免隐藏后无法找回。");
+  }
   if (trayAvailable) mainWindow.hide();
   else mainWindow.minimize();
 }
@@ -506,9 +508,9 @@ function setupTray() {
     const img = iconPath("32x32.png") || iconPath("icon.ico");
     const image = img ? nativeImage.createFromPath(img) : nativeImage.createEmpty();
     tray = new Tray(image.resize ? image.resize({ width: 16, height: 16 }) : image);
-    tray.setToolTip("拾序 · 轻轻记下，慢慢完成");
+    tray.setToolTip("TODO清单");
     const menu = Menu.buildFromTemplate([
-      { label: "显示拾序", click: () => reveal() },
+      { label: "显示TODO清单", click: () => reveal() },
       { label: "隐藏到托盘", click: () => conceal() },
       {
         label: "记一件事…",
@@ -518,12 +520,12 @@ function setupTray() {
         },
       },
       { type: "separator" },
-      { label: "退出拾序", click: () => requestQuit() },
+      { label: "退出TODO清单", click: () => requestQuit() },
     ]);
     tray.setContextMenu(menu);
     tray.on("click", () => toggleWindow());
     trayAvailable = trayHostAvailable();
-    if (!trayAvailable) warn("当前桌面未检测到可用托盘宿主，本次将显示主窗口，避免无法找回拾序。");
+    if (!trayAvailable) warn("当前桌面未检测到可用托盘宿主，本次将显示主窗口，避免无法找回TODO清单。");
   } catch (e) {
     trayAvailable = false;
     warn(`托盘不可用，关闭窗口将改为最小化到任务栏，避免无法找回窗口。(${e.message})`);
@@ -538,7 +540,7 @@ function acceleratorHasModifier(acc) {
   return /alt|ctrl|control|cmd|command|super|meta/i.test(acc);
 }
 function registerShortcut(acc) {
-  if (!shortcutAvailable) throw new Error("当前桌面环境不支持全局快捷键，仍可从任务栏打开拾序。");
+  if (!shortcutAvailable) throw new Error("当前桌面环境不支持全局快捷键，仍可从任务栏打开TODO清单。");
   if (!acceleratorHasModifier(acc)) {
     throw new Error("全局快捷键必须包含 Alt、Ctrl 或 Command，避免占用普通输入。");
   }
@@ -664,8 +666,8 @@ function setupIpc() {
 
   handle("import_from_file", async () => {
     const picked = await dialog.showOpenDialog(mainWindow, {
-      title: "导入拾序备份",
-      filters: [{ name: "拾序 JSON 备份", extensions: ["json"] }],
+      title: "导入TODO清单备份",
+      filters: [{ name: "TODO清单 JSON 备份", extensions: ["json"] }],
       properties: ["openFile"],
     });
     if (picked.canceled || !picked.filePaths.length) return null;
@@ -684,9 +686,9 @@ function setupIpc() {
     const json = store.state ? canonical(store.state) : store.writeBlocked ? null : canonical(defaultEmptyState());
     if (json === null) throw new Error("任务数据尚未恢复，无法导出");
     const picked = await dialog.showSaveDialog(mainWindow, {
-      title: "导出拾序备份",
-      defaultPath: "拾序备份.json",
-      filters: [{ name: "拾序 JSON 备份", extensions: ["json"] }],
+      title: "导出TODO清单备份",
+      defaultPath: "TODO清单备份.json",
+      filters: [{ name: "TODO清单 JSON 备份", extensions: ["json"] }],
     });
     if (picked.canceled || !picked.filePath) return null;
     const tmp = `${picked.filePath}.${process.pid}.tmp`;
@@ -702,8 +704,8 @@ function setupIpc() {
     return { path: picked.filePath };
   });
 
-  handle("update_settings", (_e, args) => {
-    const next = validateSettings(args?.settings);
+  commitSettings = settings => {
+    const next = validateSettings(settings);
     next.globalShortcut = next.globalShortcut.trim();
     const previous = { ...store.settings };
     const previousShortcut = activeShortcut;
@@ -734,20 +736,30 @@ function setupIpc() {
       }
       if (shortcutAdded) {
         try { globalShortcut.unregister(acc); }
-        catch (rollbackError) { warn(`新快捷键未能注销，请重新启动拾序：${rollbackError.message}`); }
+        catch (rollbackError) { warn(`新快捷键未能注销，请重新启动TODO清单：${rollbackError.message}`); }
       }
       throw new Error(`无法保存设置：${error.message}`);
     }
     if (shortcutChanged) {
       if (previousShortcut) {
         try { globalShortcut.unregister(previousShortcut); }
-        catch (error) { warn(`旧快捷键未能注销，请重新启动拾序：${error.message}`); }
+        catch (error) { warn(`旧快捷键未能注销，请重新启动TODO清单：${error.message}`); }
       }
       activeShortcut = acc;
       shortcutRegistered = true;
     }
     store.settings = next;
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("settings-changed", { ...next });
     return { ...next };
+  };
+  handle("update_settings", (_e, args) => {
+    const saved = commitSettings(args?.settings);
+    void configSync?.localChanged();
+    return saved;
+  });
+  handle("config_sync", (_e, args) => {
+    if (!configSync) throw new Error("SYNC_BRIDGE_UNAVAILABLE");
+    return configSync.invoke(args);
   });
 
   handle("show_main", () => reveal());
@@ -766,24 +778,26 @@ function setupIpc() {
     return mainWindow.webContents.isDevToolsOpened();
   });
   handle("ai_get_config", () => aiService.getConfig());
-  handle("ai_save_config", (_e, args) => aiService.saveConfig(args?.config ?? args));
+  handle("ai_save_config", (_e, args) => {
+    const saved = aiService.saveConfig(args?.config ?? args);
+    void configSync?.localChanged("ai");
+    return saved;
+  });
   handle("test_ai_config", (_e, args) => aiService.testConfig(args?.config));
   handle("preview_reminder_sound", (_e, args) => reminderSound.play(args?.sound));
   handle("ai_chat", (_e, args) => aiService.chat(args));
   handle("window_close", () => {
-    if (store.settings.closeToTray && trayAvailable) {
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        persistGeometry();
-        mainWindow.hide();
-      }
-    } else requestQuit();
+    if (store.settings.closeToTray) conceal();
+    else requestQuit();
   });
-  handle("quit_app", () => {
+  handle("quit_app", async () => {
+    if (quitting) return;
     persistGeometry();
     reminderScheduler?.stop();
     localApi?.closeSync();
     quitting = true;
-    app.exit(0);
+    try { await configSync?.close(); }
+    finally { app.exit(0); }
   });
 }
 
@@ -799,6 +813,8 @@ if (!gotLock) {
 } else {
   app.on("second-instance", () => reveal());
   app.whenReady().then(async () => {
+    const dockIcon = process.platform === "darwin" && iconPath("icon.png");
+    if (dockIcon) app.dock.setIcon(dockIcon);
     const model = await import(pathToFileURL(path.join(__dirname, "..", "src", "model.js")).href);
     const { prepareAiActions } = await import(pathToFileURL(path.join(__dirname, "..", "src", "ai-actions.js")).href);
     stateCodec = createStateCodec(model);
@@ -819,7 +835,7 @@ if (!gotLock) {
         // tray. Never read renderer drafts or depend on OS toast availability.
         reminderSound.forReminder(reminder, store.settings).catch(() => warn("无法播放提醒声音，请检查系统音量与音频服务。"));
         if (!Notification.isSupported()) throw new Error("系统通知不可用");
-        const notification = new Notification({ title: reminder.kind === "task" ? "拾序 · 待办提醒" : "拾序 · 日程提醒", body: reminder.title,
+        const notification = new Notification({ title: reminder.kind === "task" ? "TODO清单 · 待办提醒" : "TODO清单 · 日程提醒", body: reminder.title,
           // Schedule audio belongs exclusively to our native player (also when muted).
           silent: reminder.kind === "schedule" });
         notifications.add(notification);
@@ -841,6 +857,14 @@ if (!gotLock) {
       warn(`全局快捷键 ${store.settings.globalShortcut} 未注册，可能已被占用。可在设置中更换，或从托盘与任务栏打开。(${e.message})`);
     }
     app.on("activate", () => reveal());
+    const syncExecutable = `shixu-config-sync${process.platform === "win32" ? ".exe" : ""}`;
+    configSync = createConfigSync({
+      executable: app.isPackaged ? path.join(process.resourcesPath, "config-sync", syncExecutable) : path.join(__dirname, "native", syncExecutable),
+      stateDir: path.join(dir(), "config-sync"), read: () => store.settings,
+      apply: (value, expected) => { commitSettings(mergeSyncSettings(store.settings, value, expected)); },
+      aiRead: () => aiService.syncRead(), aiApply: (value, expected) => aiService.syncApply(value, expected),
+      onError: code => warn(code),
+    });
     try {
       const { calendarCompletionStats } = await import(pathToFileURL(path.join(__dirname, "..", "src", "statistics.js")).href);
       if (quitting) return;
@@ -873,5 +897,5 @@ if (!gotLock) {
       requestQuit();
     }
   });
-  app.on("will-quit", () => { reminderScheduler?.stop(); localApi?.closeSync(); globalShortcut.unregisterAll(); });
+  app.on("will-quit", () => { reminderScheduler?.stop(); localApi?.closeSync(); configSync?.close(); globalShortcut.unregisterAll(); });
 }

@@ -3,12 +3,18 @@
   "version": "0.0.2",
   "private": true,
   "type": "module",
-  "description": "拾序 · 轻盈、本地优先的桌面任务清单",
+  "description": "TODO清单 · 轻盈、本地优先的桌面任务清单",
   "author": "lumikavon",
   "license": "MIT",
   "homepage": "https://github.com/lumikavon/shixu-todo",
   "main": "electron/main.js",
   "scripts": {
+    "build:config-sync": "node scripts/build-config-sync.mjs",
+    "build:todo-cli": "node scripts/build-todo-cli.mjs",
+    "preelectron:dev": "npm run build:config-sync",
+    "preelectron:start": "npm run build:config-sync",
+    "preelectron:run": "npm run build:config-sync",
+    "prepackage:desktop": "npm run build:config-sync && npm run build:todo-cli",
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
@@ -36,6 +42,7 @@
     "electron-builder": "^26.15.3",
     "fflate": "0.8.3",
     "jsdom": "^26.1.0",
+    "postject": "1.0.0-alpha.6",
     "vite": "^7.1.0"
   }
 }

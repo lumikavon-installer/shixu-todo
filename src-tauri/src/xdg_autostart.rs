@@ -33,7 +33,7 @@ pub fn desktop_entry(executable: &Path) -> Result<String, String> {
         }
     }
     let quoted = quoted.replace('\\', "\\\\");
-    Ok(format!("[Desktop Entry]\nType=Application\nVersion=1.0\nName=拾序\nExec=\"{quoted}\"\nTerminal=false\nStartupNotify=false\n"))
+    Ok(format!("[Desktop Entry]\nType=Application\nVersion=1.0\nName=TODO清单\nExec=\"{quoted}\"\nTerminal=false\nStartupNotify=false\n"))
 }
 
 fn path(config_dir: &Path) -> PathBuf {

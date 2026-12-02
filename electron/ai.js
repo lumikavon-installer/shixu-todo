@@ -41,6 +41,9 @@ function validateActions(actions) {
 }
 
 function validateConfig(config) {
+  if (typeof config.apiKey === "string" && config.apiKey.startsWith("ENC(")) {
+    throw new Error("AI 配置使用管理器加密密钥，当前应用无法直接读取；请通过 AI Config Manager 管理。");
+  }
   if (typeof config.baseUrl !== "string" || config.baseUrl.length > 2048 ||
       typeof config.model !== "string" || config.model.length > 256 ||
       typeof config.apiKey !== "string" || config.apiKey.length > 8192 ||
@@ -138,11 +141,15 @@ function createAiService({ home = os.homedir(), fetchImpl = globalThis.fetch, ti
     } catch { throw new Error("AI 配置格式无效，请检查 ai.openai 的服务地址、密钥与模型；原始文件已保留"); }
   }
   function getConfig() { return publicConfig(file, read().config); }
-  function saveConfig(input) {
+  function saveConfig(input, expected) {
     if (!only(input, ["baseUrl", "apiKey", "model"]) || typeof input.baseUrl !== "string" ||
         typeof input.model !== "string" || (input.apiKey !== undefined && typeof input.apiKey !== "string")) throw new Error("AI 配置字段无效");
     const { document, config, buffer } = read();
-    const next = validateConfig({ baseUrl: input.baseUrl.trim(), model: input.model.trim(), apiKey: input.apiKey?.trim() || config.apiKey });
+    if (expected !== undefined) {
+      if (Object.keys(input).length !== 3 || typeof input.apiKey !== "string") throw new Error("SYNC_CONFIG");
+      if (require("./config-sync.js").digest(config) !== expected) throw new Error("SYNC_LOCAL_CHANGED");
+    }
+    const next = validateConfig({ baseUrl: input.baseUrl.trim(), model: input.model.trim(), apiKey: expected === undefined ? input.apiKey?.trim() || config.apiKey : input.apiKey.trim() });
     const YAML = require("yaml");
     const updates = [["base_url", next.baseUrl], ["api_key", next.apiKey], ["model", next.model]];
     // A scalar or containing map may be referenced elsewhere via an alias.
@@ -169,6 +176,8 @@ function createAiService({ home = os.homedir(), fetchImpl = globalThis.fetch, ti
       const current = readFileGuarded(file, CONFIG_LIMIT);
       if ((current === null) !== (buffer === null) || (current && !current.equals(buffer))) throw new Error();
       if (buffer !== null) atomicWrite(`${file}.backup-${Date.now()}-${randomUUID()}`, buffer);
+      const beforeReplace = readFileGuarded(file, CONFIG_LIMIT);
+      if ((beforeReplace === null) !== (buffer === null) || (beforeReplace && !beforeReplace.equals(buffer))) throw new Error();
       atomicWrite(file, text);
     } catch { throw new Error("AI 配置未能安全保存，请检查文件权限或外部修改后重试"); }
     return publicConfig(file, next);
@@ -257,7 +266,8 @@ function createAiService({ home = os.homedir(), fetchImpl = globalThis.fetch, ti
       return await Promise.race([request, expired]);
     } finally { clearTimeout(timeout); busy = false; }
   }
-  return { getConfig, saveConfig, testConfig, chat };
+  return { getConfig, saveConfig, testConfig, chat, syncRead: () => read().config,
+    syncApply: (value, expected) => { saveConfig(value, expected); } };
 }
 
 module.exports = { createAiService, validateActions, validateChatInput, readResponse, RESPONSE_LIMIT };

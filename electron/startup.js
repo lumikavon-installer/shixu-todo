@@ -77,7 +77,7 @@ function createStartupManager({ app, platform = process.platform, env = process.
     if (platform === "linux") {
       if (enabled) {
         const exec = [program, ...args, "--autostart"].map(desktopArgument).join(" ");
-        writeDesktop(Buffer.from(`[Desktop Entry]\nType=Application\nVersion=1.0\nName=拾序\nComment=拾序任务与日程提醒\nExec=${exec}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`, "utf8"));
+        writeDesktop(Buffer.from(`[Desktop Entry]\nType=Application\nVersion=1.0\nName=TODO清单\nComment=TODO清单任务与日程提醒\nExec=${exec}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`, "utf8"));
       } else writeDesktop(null);
     } else app.setLoginItemSettings({ ...login, name: LOGIN_NAME, openAtLogin: enabled, enabled });
     if (snapshot().enabled !== enabled) throw new Error("系统未应用开机自启动设置，请检查系统的启动项权限");

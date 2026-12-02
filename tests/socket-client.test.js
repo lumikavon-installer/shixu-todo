@@ -58,7 +58,8 @@ async function fixture(t, handler = (request, socket) => send(socket, ok(request
 
 function run(args, { input, env = {} } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [CLIENT, ...args], {
+    const executable = process.env.SHIXU_CLI_EXECUTABLE || process.execPath;
+    const child = spawn(executable, process.env.SHIXU_CLI_EXECUTABLE ? args : [CLIENT, ...args], {
       cwd: os.tmpdir(), env: { ...process.env, SHIXU_RUNTIME_DIR: path.join(os.tmpdir(), 'sx-no-discovery'), ...env }, stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stdout = '';
@@ -80,7 +81,7 @@ function noCredentials(result, token) {
 test('help is Chinese, needs no discovery, and documents exit codes and uncertain writes', async () => {
   const result = await run(['--help']);
   assert.equal(result.code, 0);
-  assert.match(result.stdout, /拾序/);
+  assert.match(result.stdout, /TODO清单/);
   assert.match(result.stdout, /expectedRevision/);
   assert.match(result.stdout, /outcomeUnknown/);
   assert.equal(result.stderr, '');

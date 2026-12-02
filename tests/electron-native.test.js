@@ -57,7 +57,7 @@ const providerResponse = (result) => new Response(JSON.stringify({ choices: [{ m
 
 // Executes the real CJS host with a fake Electron runtime and temporary userData.
 // No BrowserWindow, home config read, notification or network request is real.
-async function host(t, { initial, backup, packaged = false, argv = ["node", "main", "--dev"], settings, geometry, trayFailure = false, trayHost = true, startupEnabled = false, startupFailure = false } = {}) {
+async function host(t, { initial, backup, packaged = false, argv = ["node", "main", "--dev"], settings, geometry, trayFailure = false, trayHost = true, startupEnabled = false, startupFailure = false, syncClose = async () => {} } = {}) {
   const directory = temporary(t);
   if (initial !== undefined) fs.writeFileSync(path.join(directory, "state.json"), initial);
   if (backup !== undefined) fs.writeFileSync(path.join(directory, "state.backup.json"), backup);
@@ -75,7 +75,7 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
   class Window extends EventEmitter {
     constructor(options) {
       super(); window = this; this.options = options; this.bounds = { x: 50, y: 50, width: options.width, height: options.height };
-      this.visible = false; this.maximized = false; this.devTools = false;
+      this.visible = false; this.minimized = false; this.maximized = false; this.devTools = false;
       const webContents = new EventEmitter();
       Object.assign(webContents, { mainFrame: { url: "" }, sent: [],
         send: (name, payload) => webContents.sent.push({ name, payload }),
@@ -85,13 +85,16 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
       this.webContents = webContents;
     }
     isDestroyed() { return false; }
-    isMinimized() { return false; }
+    isMinimized() { return this.minimized; }
     isMaximized() { return this.maximized; }
     isFullScreen() { return false; }
     isVisible() { return this.visible; }
     loadURL(url) { this.webContents.mainFrame.url = url; return Promise.resolve(); }
     loadFile(file) { return this.loadURL(pathToFileURL(file).href); }
     getBounds() { return this.bounds; }
+    getNormalBounds() { return { ...this.bounds }; }
+    setBounds(bounds) { this.bounds = { ...bounds }; }
+    setMinimumSize() {}
     getPosition() { return [this.bounds.x, this.bounds.y]; }
     getSize() { return [this.bounds.width, this.bounds.height]; }
     setSize(width, height) { Object.assign(this.bounds, { width, height }); }
@@ -102,8 +105,8 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
     show() { this.visible = true; }
     hide() { this.visible = false; }
     focus() {}
-    minimize() {}
-    restore() {}
+    minimize() { this.minimized = true; }
+    restore() { this.minimized = false; }
     maximize() { this.maximized = true; this.emit("maximize"); }
     unmaximize() { this.maximized = false; this.emit("unmaximize"); }
   }
@@ -133,7 +136,7 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
   loaded.filename = mainPath;
   loaded.paths = Module._nodeModulePaths(path.dirname(mainPath));
   const originalRequire = loaded.require.bind(loaded);
-  loaded.require = name => name === "electron" ? fake : name === "./tray-host.js" ? { trayHostAvailable: () => trayHost } : name === "./startup.js" ? { createStartupManager: () => startup } : name === "./local-api.js" ? { startLocalApi: async () => ({ closeSync() {} }) } : originalRequire(name);
+  loaded.require = name => name === "electron" ? fake : name === "./tray-host.js" ? { trayHostAvailable: () => trayHost } : name === "./startup.js" ? { createStartupManager: () => startup } : name === "./config-sync.js" ? { createConfigSync: () => ({ close: syncClose, localChanged: async () => {} }), merge: (_current, value) => value } : name === "./local-api.js" ? { startLocalApi: async () => ({ closeSync() {} }) } : originalRequire(name);
   const previousArgv = process.argv;
   process.argv = argv;
   try { loaded._compile(fs.readFileSync(mainPath, "utf8"), mainPath); }
@@ -145,8 +148,70 @@ async function host(t, { initial, backup, packaged = false, argv = ["node", "mai
   const event = () => ({ sender: window.webContents, senderFrame: window.webContents.mainFrame });
   const invoke = (name, args = {}, sender = event()) => handlers.get(name)(sender, args);
   t.after(() => invoke("quit_app"));
-  return { directory, window, app, handlers, event, invoke, screen, notifications, dialog, startupCalls, fake, setSystemStartup: enabled => { loginEnabled = enabled; } };
+  return { directory, window, app, handlers, event, invoke, screen, notifications, dialog, startupCalls, fake, setTrayHost: available => { trayHost = available; }, setSystemStartup: enabled => { loginEnabled = enabled; } };
 }
+
+test("closing to an unavailable tray minimizes for both close paths", async t => {
+  const h = await host(t, { settings: { closeToTray: true } });
+  h.window.emit("ready-to-show");
+  h.setTrayHost(false);
+  const event = { preventDefault() { this.prevented = true; } };
+  h.window.emit("close", event);
+  assert.equal(event.prevented, true);
+  assert.equal(h.window.minimized, true);
+  assert.equal(h.window.webContents.sent.some(e => e.name === "quit-requested"), false);
+  h.window.restore();
+  h.invoke("window_close");
+  assert.equal(h.window.minimized, true);
+});
+
+test("window recovery clamps to the current display and preserves an unsaved move", async t => {
+  const h = await host(t, { geometry: { x: 1800, y: 900, width: 1400, height: 900, maximized: false } });
+  h.window.emit("ready-to-show");
+  assert.deepEqual(h.window.bounds, { x: 520, y: 180, width: 1400, height: 900 });
+  h.window.bounds = { x: 200, y: 100, width: 1000, height: 700 };
+  h.window.emit("move");
+  h.invoke("show_main");
+  assert.deepEqual(h.window.bounds, { x: 200, y: 100, width: 1000, height: 700 });
+  h.screen.getAllDisplays = () => [{ workArea: { x: 0, y: 0, width: 800, height: 600 } }];
+  h.invoke("show_main");
+  assert.deepEqual(h.window.bounds, { x: 0, y: 0, width: 800, height: 600 });
+});
+
+test("quitting waits for the configuration sync process to close", async t => {
+  let finish;
+  const closed = new Promise(resolve => { finish = resolve; });
+  const h = await host(t, { syncClose: () => closed });
+  const quitting = h.invoke("quit_app");
+  assert.equal(h.app.exitCode, undefined);
+  finish();
+  await quitting;
+  assert.equal(h.app.exitCode, 0);
+});
+
+test("first maximize saves the normal window bounds", async t => {
+  const h = await host(t);
+  h.window.emit("ready-to-show");
+  h.window.bounds = { x: 120, y: 80, width: 900, height: 700 };
+  h.invoke("window_toggle_maximize");
+  await h.invoke("quit_app");
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(h.directory, "geometry.json"))),
+    { x: 120, y: 80, width: 900, height: 700, maximized: true });
+});
+
+test("window shape updates once when applying it emits a resize", async t => {
+  const h = await host(t);
+  if (!["win32", "linux"].includes(process.platform)) return;
+  if (process.platform === "win32") assert.equal(h.window.options.transparent, false);
+  h.window.emit("ready-to-show");
+  let calls = 0;
+  h.window.setShape = () => { calls++; h.window.emit("resize"); };
+  h.window.bounds.width++;
+  h.window.emit("resize");
+  assert.equal(calls, 1);
+  h.screen.emit("display-metrics-changed");
+  assert.equal(calls, 2);
+});
 
 test("startup settings default safely, persist both switches, and reflect OS changes without re-enabling them", async t => {
   const h = await host(t);

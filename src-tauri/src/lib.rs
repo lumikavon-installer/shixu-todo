@@ -1,4 +1,5 @@
 pub mod ai;
+pub mod config_sync;
 #[cfg(feature = "desktop")]
 mod autostart;
 #[cfg(feature = "desktop")]

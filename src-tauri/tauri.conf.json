@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "拾序",
+  "productName": "TODO清单",
   "version": "0.0.2",
   "identifier": "app.shixu.todo",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "拾序 · 轻轻记下，慢慢完成",
+        "title": "TODO清单",
         "width": 1440,
         "height": 960,
         "minWidth": 360,
@@ -40,7 +40,7 @@
     "targets": "all",
     "category": "Productivity",
     "shortDescription": "轻轻记下，慢慢完成",
-    "longDescription": "拾序是一款本地优先的桌面待办清单。项目分组、截止日期、快捷呼出与托盘驻留，让每一件小事井然有序。",
+    "longDescription": "TODO清单是一款本地优先的桌面待办清单。项目分组、截止日期、快捷呼出与托盘驻留，让每一件小事井然有序。",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -57,6 +57,8 @@
         "language": "zh-CN"
       },
       "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
         "languages": [
           "SimpChinese",
           "English"

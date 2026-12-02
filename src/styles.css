@@ -59,8 +59,10 @@ body.is-maximized #app,body.is-maximized .app{border-radius:0;border:0}
 .project-dot{background:var(--mint)}
 .workspace{background:var(--paper);border-top-right-radius:calc(var(--win-radius) - 1px);border-bottom-right-radius:calc(var(--win-radius) - 1px);overflow:hidden}
 body.is-maximized .workspace,body.is-maximized .sidebar,body.is-maximized .topbar,body.is-maximized .statusbar,body.is-maximized .window-controls{border-radius:0}
+.main-config-sync{font-size:inherit;color:var(--muted);padding:3px 6px;white-space:nowrap}.main-config-sync:hover{background:var(--hover)}.main-config-sync[data-state="同步错误"],.main-config-sync[data-state="管理器离线"]{color:var(--danger)}
 .topbar{background:linear-gradient(#fffdf8,#fbf7ee);border-bottom:1px solid #eadfc8;padding-right:0;-webkit-app-region:drag;user-select:none;border-top-right-radius:calc(var(--win-radius) - 1px)}
-.topbar button,.top-actions,.window-controls{-webkit-app-region:no-drag}
+.topbar button,.window-controls{-webkit-app-region:no-drag}
+body.is-electron .topbar .breadcrumb{-webkit-app-region:no-drag}
 .topbar .icon-btn{border-radius:10px}
 .breadcrumb strong{color:var(--ink)}
 .workspace .window-controls{display:none}
@@ -196,6 +198,12 @@ dialog::backdrop{clip-path:inset(0 round var(--win-radius))}body.is-maximized di
 #settingsDialog>.dialog-head{flex:0 0 auto;padding-top:19px;padding-bottom:13px}.settings-tabs{display:flex;gap:6px;margin:0 22px 14px;padding:4px;background:#f1f1e6;border:1px solid #e2e3d2;border-radius:12px;flex:0 0 auto}.settings-tabs button{flex:1;font-size:11px;padding:8px 9px;border-radius:8px;color:var(--ink-soft);line-height:1.7}.settings-tabs button[aria-selected=true]{background:#fffffa;color:var(--mint-deep);box-shadow:0 2px 6px #344a3220;font-weight:600}
 #settingsDialog .settings-panel{min-height:0;display:flex;flex-direction:column;overflow:hidden}#settingsDialog .settings-panel form{min-height:0;display:flex;flex-direction:column;overflow:hidden}#settingsDialog .dialog-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}#settingsDialog .dialog-foot{flex:0 0 auto;flex-wrap:wrap}.ai-config-heading{display:flex;gap:12px;align-items:center;margin:4px 0 16px}.ai-config-heading h3{font-size:17px;font-weight:600}.ai-config-heading p{font-size:10px;color:var(--ink-soft);margin-top:3px;letter-spacing:.05em}.ai-config-path{font-family:var(--font-mono);font-size:10px;background:#f1f4e8;border-radius:8px;padding:9px 11px;margin:12px 0 18px;overflow-wrap:anywhere}.ai-config-saved{font-size:11px;line-height:1.8;padding:12px;border:1px solid #c9ddc1;border-radius:10px;background:#eef4e8;color:#477955}
 @media(max-width:580px){.ai-sprite{right:16px;bottom:66px;width:72px;height:86px}dialog.ai-drawer{inset:8px;width:calc(100vw - 16px);height:calc(100dvh - 16px);border-radius:18px}.ai-drawer-head{padding:16px 14px 12px;gap:9px}.drawer-conversation{padding:20px 17px 14px}.ai-drawer .drawer-compose{margin:0 12px 12px}.drawer-welcome h3{font-size:28px}.settings-tabs{margin-left:18px;margin-right:18px}}
+.brand-name{font-size:17px;letter-spacing:0}.brand-sub{letter-spacing:0}
+.settings-tabs{overflow-x:auto}.settings-tabs button{flex:1 0 auto;white-space:nowrap}
+#settingsDialog .settings-section+.settings-section{margin-top:0;padding-top:0;border-top:0}
+.grid-view .task-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.grid-view .group-heading{grid-column:1/-1}
+.grid-view .task-row{border:1px solid var(--border);background:var(--surface);padding:8px}
 @media(max-height:600px){.ai-drawer-head{padding-top:11px;padding-bottom:9px}.drawer-welcome{padding-top:6px}.drawer-welcome h3{font-size:25px;margin-top:10px}.drawer-prompts{margin-top:18px}.ai-drawer .drawer-compose textarea{min-height:44px;height:48px}.drawer-footer-tools{margin-top:5px;padding-top:5px}}
 @media(prefers-reduced-motion:reduce){.ai-sprite *{animation:none!important}dialog.ai-drawer[open]{animation:none}.sprite-label{transition:none}}
 
@@ -215,3 +223,6 @@ dialog::backdrop{clip-path:inset(0 round var(--win-radius))}body.is-maximized di
 
 .calendar-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-stats .stat-number{font-size:42px}.calendar-rate{font-size:12px;color:var(--ink-soft);margin:14px 0 8px}.calendar-rate strong{color:var(--mint-deep);font-size:18px;margin-left:8px}.calendar-stats progress{display:block;width:100%;height:8px;accent-color:var(--mint-deep)}.stats-trend-note{margin-top:26px}
 @media(max-width:1190px){.calendar-stats{grid-template-columns:1fr}}
+
+/* Share the desktop app icon with the sidebar. */
+.brand-logo{background:url('../src-tauri/icons/icon.png') center/cover no-repeat;box-shadow:none}

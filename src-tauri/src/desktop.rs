@@ -13,7 +13,7 @@ use std::{
     str::FromStr,
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
-        Mutex,
+        Arc, Mutex,
     },
     time::{Duration, Instant},
 };
@@ -28,6 +28,89 @@ use tauri_plugin_notification::{NotificationExt, PermissionState};
 
 const MAX_IMPORT_BYTES: u64 = 5 * 1024 * 1024;
 
+struct ConfigSync {
+    preferences: Mutex<Result<ai_config_sync::SyncHandle, String>>,
+    ai: Mutex<Result<ai_config_sync::SyncHandle, String>>,
+}
+impl ConfigSync {
+    fn handle(&self, config_id: &str) -> Result<ai_config_sync::SyncHandle, String> {
+        let handle = match config_id {
+            "preferences" => &self.preferences,
+            "ai" => &self.ai,
+            _ => return Err("SYNC_CONFIG".into()),
+        };
+        handle.lock().map_err(|_| "SYNC_BUSY".to_string())?.clone()
+    }
+    fn close(&self) {
+        for handle in [&self.preferences, &self.ai] {
+            if let Ok(mut handle) = handle.lock() {
+                *handle = Err("AGENT_UNAVAILABLE".into());
+            }
+        }
+    }
+}
+struct PreferencesAdapter(AppHandle);
+impl ai_config_sync::ConfigAdapter for PreferencesAdapter {
+    fn read(&self) -> Result<serde_json::Value, String> {
+        let native = self.0.state::<NativeState>();
+        let _guard = native
+            .settings_transaction
+            .lock()
+            .map_err(|_| "SYNC_BUSY")?;
+        let store = native.storage.lock().map_err(|_| "SYNC_BUSY")?;
+        Ok(crate::config_sync::read(
+            &store.as_ref().ok_or("SYNC_CONFIG")?.settings,
+        ))
+    }
+    fn apply(&self, value: serde_json::Value, expected: &str) -> Result<(), String> {
+        let native = self.0.state::<NativeState>();
+        let _guard = native
+            .settings_transaction
+            .lock()
+            .map_err(|_| "SYNC_BUSY")?;
+        let current = native
+            .storage
+            .lock()
+            .map_err(|_| "SYNC_BUSY")?
+            .as_ref()
+            .ok_or("SYNC_CONFIG")?
+            .settings
+            .clone();
+        let next = crate::config_sync::merge(&current, value, expected)?;
+        let saved = commit_settings(&self.0, next).map_err(|_| "SYNC_CONFIG")?;
+        let _ = self.0.emit("settings-changed", saved);
+        Ok(())
+    }
+}
+struct AiAdapter(AppHandle);
+impl ai_config_sync::ConfigAdapter for AiAdapter {
+    fn read(&self) -> Result<serde_json::Value, String> { self.0.state::<AiService>().sync_read() }
+    fn apply(&self, value: serde_json::Value, expected: &str) -> Result<(), String> {
+        self.0.state::<AiService>().sync_apply(value, expected)
+    }
+}
+#[tauri::command]
+async fn config_sync(
+    app: AppHandle,
+    action: String,
+    enabled: Option<bool>,
+    config_id: Option<String>,
+) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<ConfigSync>();
+        let handle = state.handle(config_id.as_deref().unwrap_or("preferences"))?;
+        match action.as_str() {
+            "status" => handle.status(),
+            "run" => handle.sync_now(),
+            "enable" => handle.set_enabled(enabled.ok_or("SYNC_CONFIG")?),
+            "auto" => handle.set_auto_sync(enabled.ok_or("SYNC_CONFIG")?),
+            _ => Err("SYNC_CONFIG".into()),
+        }
+    })
+    .await
+    .map_err(|_| "SYNC_BUSY".to_string())?
+}
+
 struct NativeState {
     storage: Mutex<Option<Storage>>,
     warnings: Mutex<Vec<String>>,
@@ -40,6 +123,7 @@ struct NativeState {
     active_shortcut: Mutex<Option<Shortcut>>,
     settings_transaction: Mutex<()>,
     geometry_initialized: AtomicBool,
+    normal_geometry: Mutex<Option<Geometry>>,
     geometry_revision: AtomicU64,
     geometry_timer: AtomicBool,
     quit_requested: Mutex<Option<Instant>>,
@@ -71,7 +155,7 @@ struct ExportResult {
 }
 
 fn lock_error() -> String {
-    "本地状态暂时不可用，请重新启动拾序。".into()
+    "本地状态暂时不可用，请重新启动TODO清单。".into()
 }
 fn storage_error() -> String {
     "无法打开本地数据目录，修改尚未保存。请检查磁盘空间与目录权限。".into()
@@ -142,9 +226,9 @@ async fn load_state(app: AppHandle, native: State<'_, NativeState>) -> Result<Lo
             storage_writable: writable,
             notification_available: native.notification_available.load(Ordering::Relaxed),
             notification_status: if native.notification_available.load(Ordering::Relaxed) {
-                "系统通知接口已启用，实际展示取决于系统通知设置；退出拾序后不提醒。"
+                "系统通知接口已启用，实际展示取决于系统通知设置；退出TODO清单后不提醒。"
             } else {
-                "系统通知暂不可用，仍会发送应用内提醒；退出拾序后不提醒。"
+                "系统通知暂不可用，仍会发送应用内提醒；退出TODO清单后不提醒。"
             }
             .into(),
             dev_mode: cfg!(debug_assertions),
@@ -191,8 +275,8 @@ async fn import_from_file(app: AppHandle) -> Result<Option<String>, String> {
     let picked = app
         .dialog()
         .file()
-        .set_title("导入拾序备份")
-        .add_filter("拾序 JSON 备份", &["json"])
+        .set_title("导入TODO清单备份")
+        .add_filter("TODO清单 JSON 备份", &["json"])
         .blocking_pick_file();
     let Some(picked) = picked else {
         return Ok(None);
@@ -224,9 +308,9 @@ async fn export_to_file(app: AppHandle) -> Result<Option<ExportResult>, String> 
     let picked = app
         .dialog()
         .file()
-        .set_title("导出拾序备份")
-        .set_file_name("拾序备份.json")
-        .add_filter("拾序 JSON 备份", &["json"])
+        .set_title("导出TODO清单备份")
+        .set_file_name("TODO清单备份.json")
+        .add_filter("TODO清单 JSON 备份", &["json"])
         .blocking_save_file();
     let Some(picked) = picked else {
         return Ok(None);
@@ -281,7 +365,7 @@ impl SettingsEffects for DesktopSettingsEffects<'_> {
 
     fn startup_enabled(&self) -> Result<bool, String> {
         if !self.native.startup_initialized.load(Ordering::Relaxed) {
-            return Err("开机自启动接口不可用，请重新启动拾序后重试。".into());
+            return Err("开机自启动接口不可用，请重新启动TODO清单后重试。".into());
         }
         let snapshot = autostart::snapshot(self.app)?;
         let enabled = snapshot.enabled;
@@ -325,12 +409,30 @@ impl SettingsEffects for DesktopSettingsEffects<'_> {
 }
 
 #[tauri::command]
-async fn update_settings(app: AppHandle, mut settings: Settings) -> Result<Settings, String> {
+async fn update_settings(app: AppHandle, settings: Settings) -> Result<Settings, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let saved = {
+            let native = app.state::<NativeState>();
+            let _guard = native
+                .settings_transaction
+                .lock()
+                .map_err(|_| lock_error())?;
+            commit_settings(&app, settings)?
+        };
+        if let Ok(handle) = app.state::<ConfigSync>().handle("preferences") {
+            if let Err(code) = handle.local_changed() {
+                warn(&app, code);
+            }
+        }
+        let _ = app.emit("settings-changed", &saved);
+        Ok(saved)
+    })
+    .await
+    .map_err(|_| lock_error())?
+}
+
+fn commit_settings(app: &AppHandle, mut settings: Settings) -> Result<Settings, String> {
     let native = app.state::<NativeState>();
-    let _transaction = native
-        .settings_transaction
-        .lock()
-        .map_err(|_| lock_error())?;
     settings.global_shortcut = settings.global_shortcut.trim().to_string();
     crate::storage::validate_settings(&settings)?;
     let previous = native
@@ -348,7 +450,7 @@ async fn update_settings(app: AppHandle, mut settings: Settings) -> Result<Setti
     } else {
         let shortcut = parse_shortcut(&settings.global_shortcut)?;
         if !native.shortcut_available.load(Ordering::Relaxed) {
-            return Err("当前桌面环境不支持全局快捷键，仍可从任务栏打开拾序。".into());
+            return Err("当前桌面环境不支持全局快捷键，仍可从任务栏打开TODO清单。".into());
         }
         Some(shortcut)
     };
@@ -385,7 +487,7 @@ async fn update_settings(app: AppHandle, mut settings: Settings) -> Result<Setti
 
 fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     app.get_webview_window("main")
-        .ok_or_else(|| "主窗口不可用，请重新启动拾序。".into())
+        .ok_or_else(|| "主窗口不可用，请重新启动TODO清单。".into())
 }
 
 fn is_trusted_dev_url(window: &WebviewWindow) -> bool {
@@ -410,7 +512,7 @@ fn verify_main_caller(window: &WebviewWindow) -> Result<(), String> {
     let packaged = (url.scheme() == "tauri" && url.host_str() == Some("localhost"))
         || (matches!(url.scheme(), "http" | "https") && url.host_str() == Some("tauri.localhost"));
     if window.label() != "main" || !(packaged || is_trusted_dev_url(window)) {
-        return Err("此操作仅允许拾序主窗口调用。".into());
+        return Err("此操作仅允许TODO清单主窗口调用。".into());
     }
     Ok(())
 }
@@ -422,6 +524,7 @@ fn ai_get_config(window: WebviewWindow, ai: State<'_, AiService>) -> Result<Conf
 }
 #[tauri::command]
 async fn ai_save_config(
+    app: AppHandle,
     window: WebviewWindow,
     base_url: String,
     model: String,
@@ -429,11 +532,13 @@ async fn ai_save_config(
     ai: State<'_, AiService>,
 ) -> Result<ConfigStatus, String> {
     verify_main_caller(&window)?;
-    ai.save_config(ConfigInput {
+    let saved = ai.save_config(ConfigInput {
         base_url,
         model,
         api_key: api_key.unwrap_or_default(),
-    })
+    })?;
+    if let Ok(handle) = app.state::<ConfigSync>().handle("ai") { let _ = handle.local_changed(); }
+    Ok(saved)
 }
 #[tauri::command]
 async fn test_ai_config(
@@ -552,14 +657,14 @@ fn show_reminder_notification(app: &AppHandle, reminder: &crate::reminders::Remi
             let proxy = zbus::blocking::Proxy::new(&connection, "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications")?;
             let mut hints = HashMap::new();
             hints.insert("suppress-sound", zbus::zvariant::Value::from(true));
-            let _: u32 = proxy.call("Notify", &("拾序", 0u32, "", "拾序提醒", &reminder.title, Vec::<&str>::new(), hints, -1i32))?;
+            let _: u32 = proxy.call("Notify", &("TODO清单", 0u32, "", "TODO清单提醒", &reminder.title, Vec::<&str>::new(), hints, -1i32))?;
             Ok(())
         };
         return send().map_err(|_| "系统通知发送失败。".into());
     }
     // No sound name => notify-rust emits <audio silent="true"/> on Windows,
     // and no notification sound on macOS. Do not request a default toast sound.
-    app.notification().builder().title("拾序提醒").body(&reminder.title).silent().show()
+    app.notification().builder().title("TODO清单提醒").body(&reminder.title).silent().show()
         .map_err(|_| "系统通知发送失败。".into())
 }
 
@@ -612,7 +717,7 @@ fn start_reminder_worker(app: &AppHandle) {
                                     .store(false, Ordering::Relaxed);
                                 warn(
                                     &app,
-                                    "系统通知发送失败，请检查系统通知权限；退出拾序后不提醒。"
+                                    "系统通知发送失败，请检查系统通知权限；退出TODO清单后不提醒。"
                                         .into(),
                                 );
                             }
@@ -648,8 +753,11 @@ fn capture_geometry(app: &AppHandle) -> Option<Geometry> {
     let maximized = window.is_maximized().ok()?;
     if maximized || window.is_fullscreen().unwrap_or(false) {
         let native = app.try_state::<NativeState>()?;
-        let store = native.storage.lock().ok()?;
-        let mut geometry = store.as_ref()?.geometry.clone()?;
+        let cached = native.normal_geometry.lock().ok()?.clone();
+        let mut geometry = match cached {
+            Some(geometry) => geometry,
+            None => native.storage.lock().ok()?.as_ref()?.geometry.clone()?,
+        };
         geometry.maximized = maximized;
         return Some(geometry);
     }
@@ -658,13 +766,19 @@ fn capture_geometry(app: &AppHandle) -> Option<Geometry> {
     if size.width == 0 || size.height == 0 {
         return None;
     }
-    Some(Geometry {
+    let geometry = Geometry {
         x: position.x,
         y: position.y,
         width: size.width,
         height: size.height,
         maximized,
-    })
+    };
+    if let Some(native) = app.try_state::<NativeState>() {
+        if let Ok(mut normal) = native.normal_geometry.lock() {
+            *normal = Some(geometry.clone());
+        }
+    }
+    Some(geometry)
 }
 fn persist_geometry(app: &AppHandle) {
     if let Some(geometry) = capture_geometry(app) {
@@ -739,13 +853,17 @@ fn restore_geometry(app: &AppHandle) {
             }
         })
         .collect::<Vec<_>>();
-    let saved = app.try_state::<NativeState>().and_then(|native| {
+    let current = app.try_state::<NativeState>().and_then(|native| {
+        if !native.geometry_initialized.load(Ordering::Relaxed) { return None; }
+        capture_geometry(app).or_else(|| native.normal_geometry.lock().ok()?.clone())
+    });
+    let saved = current.or_else(|| app.try_state::<NativeState>().and_then(|native| {
         native
             .storage
             .lock()
             .ok()
             .and_then(|s| s.as_ref().and_then(|s| s.geometry.clone()))
-    });
+    }));
     let initial = saved.unwrap_or_else(|| {
         let p = window
             .outer_position()
@@ -765,15 +883,21 @@ fn restore_geometry(app: &AppHandle) {
         )));
         let _ = window.set_size(PhysicalSize::new(geometry.width, geometry.height));
         let _ = window.set_position(PhysicalPosition::new(geometry.x, geometry.y));
+        if let Some(native) = app.try_state::<NativeState>() {
+            if let Ok(mut normal) = native.normal_geometry.lock() {
+                *normal = Some(Geometry { maximized: false, ..geometry.clone() });
+            }
+        }
         if geometry.maximized {
             let _ = window.maximize();
         }
-    } else {
+    } else if !app.state::<NativeState>().geometry_initialized.load(Ordering::Relaxed) {
         let _ = window.center();
     }
     if let Some(native) = app.try_state::<NativeState>() {
         native.geometry_initialized.store(true, Ordering::Relaxed);
     }
+    capture_geometry(app);
 }
 fn reveal(app: &AppHandle) -> Result<(), String> {
     let window = main_window(app)?;
@@ -852,6 +976,7 @@ fn window_toggle_maximize(app: AppHandle) -> Result<(), String> {
     if window.is_maximized().map_err(|e| e.to_string())? {
         window.unmaximize().map_err(|e| e.to_string())
     } else {
+        persist_geometry(&app);
         window.maximize().map_err(|e| e.to_string())
     }
 }
@@ -900,15 +1025,15 @@ fn request_quit(app: &AppHandle) {
 }
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "显示拾序", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "显示TODO清单", true, None::<&str>)?;
     let hide = MenuItem::with_id(app, "hide", "隐藏到托盘", true, None::<&str>)?;
     let add = MenuItem::with_id(app, "new", "记一件事…", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let quit = MenuItem::with_id(app, "quit", "退出拾序", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "退出TODO清单", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &hide, &add, &separator, &quit])?;
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/32x32.png"))?;
     TrayIconBuilder::with_id("shixu-main")
-        .tooltip("拾序 · 轻轻记下，慢慢完成")
+        .tooltip("TODO清单 · 轻轻记下，慢慢完成")
         .icon(icon)
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -950,6 +1075,13 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri::plugin::Builder::<tauri::Wry>::new("config-sync-lifecycle").on_event(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(sync) = app.try_state::<ConfigSync>() {
+                    sync.close();
+                }
+            }
+        }).build())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| { if let Err(e) = reveal(app) { warn(app, e); } }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -961,7 +1093,7 @@ pub fn run() {
             let initial_settings = storage.as_ref().map(|s| s.settings.clone()).unwrap_or_default();
             let initial_shortcut = initial_settings.global_shortcut.clone();
             app.manage(AiService::new(app.path().home_dir().map_err(|_| "无法定位 AI 配置的用户目录。")?));
-            app.manage(NativeState { storage:Mutex::new(storage),warnings:Mutex::new(warnings),tray_available:AtomicBool::new(false),shortcut_available:AtomicBool::new(false),shortcut_registered:AtomicBool::new(false),startup_initialized:AtomicBool::new(false),start_at_login_available:AtomicBool::new(false),start_at_login_enabled:AtomicBool::new(false),active_shortcut:Mutex::new(None),settings_transaction:Mutex::new(()),geometry_initialized:AtomicBool::new(false),geometry_revision:AtomicU64::new(0),geometry_timer:AtomicBool::new(false),quit_requested:Mutex::new(None),quitting:AtomicBool::new(false),notification_available:AtomicBool::new(false) });
+            app.manage(NativeState { storage:Mutex::new(storage),warnings:Mutex::new(warnings),tray_available:AtomicBool::new(false),shortcut_available:AtomicBool::new(false),shortcut_registered:AtomicBool::new(false),startup_initialized:AtomicBool::new(false),start_at_login_available:AtomicBool::new(false),start_at_login_enabled:AtomicBool::new(false),active_shortcut:Mutex::new(None),settings_transaction:Mutex::new(()),geometry_initialized:AtomicBool::new(false),normal_geometry:Mutex::new(None),geometry_revision:AtomicU64::new(0),geometry_timer:AtomicBool::new(false),quit_requested:Mutex::new(None),quitting:AtomicBool::new(false),notification_available:AtomicBool::new(false) });
             let native = app.state::<NativeState>();
             match autostart::initialize(app.handle()) {
                 Ok(()) => {
@@ -973,8 +1105,8 @@ pub fn run() {
             if app.handle().plugin(tauri_plugin_notification::init()).is_ok() {
                 let available = matches!(app.notification().permission_state(), Ok(PermissionState::Granted));
                 native.notification_available.store(available, Ordering::Relaxed);
-                if !available { warn(app.handle(), "系统通知权限不可用，仍会发送应用内提醒；退出拾序后不提醒。".into()); }
-            } else { warn(app.handle(), "系统通知插件不可用，仍会发送应用内提醒；退出拾序后不提醒。".into()); }
+                if !available { warn(app.handle(), "系统通知权限不可用，仍会发送应用内提醒；退出TODO清单后不提醒。".into()); }
+            } else { warn(app.handle(), "系统通知插件不可用，仍会发送应用内提醒；退出TODO清单后不提醒。".into()); }
             match app.handle().plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(|app, shortcut, event| {
                 if event.state() != ShortcutState::Pressed { return; }
                 let active = app.state::<NativeState>().active_shortcut.lock().ok().and_then(|s| *s);
@@ -999,7 +1131,7 @@ pub fn run() {
             }
             let show_initial = show_initial_window(initial_settings.silent_start, native.tray_available.load(Ordering::Relaxed));
             if initial_settings.silent_start && show_initial {
-                warn(app.handle(), "静默启动需要可用的系统托盘；本次已显示主窗口，避免无法找回拾序。".into());
+                warn(app.handle(), "静默启动需要可用的系统托盘；本次已显示主窗口，避免无法找回TODO清单。".into());
             }
             // maximize() can make a hidden native window visible. Defer all
             // geometry restoration until reveal when starting silently.
@@ -1007,6 +1139,18 @@ pub fn run() {
             refresh_window_boundary(app.handle());
             configure_webview(app.handle());
             start_reminder_worker(app.handle());
+            let state_dir = app.path().app_data_dir().map(|dir| dir.join("config-sync")).map_err(|_| "SYNC_CONFIG".to_string());
+            let sync = state_dir.clone().and_then(|dir| {
+                ai_config_sync::start(ai_config_sync::SyncOptions {
+                    app_id: "shixu-todo".into(), app_name: "TODO清单".into(), config_id: "preferences".into(),
+                    label: "桌面偏好".into(), state_dir: dir, enabled_by_default: true,
+                }, Arc::new(PreferencesAdapter(app.handle().clone())))
+            });
+            let ai_sync = state_dir.and_then(|dir| ai_config_sync::start(ai_config_sync::SyncOptions {
+                app_id: "shixu-todo".into(), app_name: "TODO清单".into(), config_id: "ai".into(),
+                label: "AI 服务配置（包含 API 密钥）".into(), state_dir: dir, enabled_by_default: false,
+            }, Arc::new(AiAdapter(app.handle().clone()))));
+            app.manage(ConfigSync { preferences: Mutex::new(sync), ai: Mutex::new(ai_sync) });
             if show_initial {
                 if let Some(window) = app.get_webview_window("main") { window.show()?; }
             }
@@ -1022,15 +1166,16 @@ pub fn run() {
                     let to_tray = native.storage.lock().ok().and_then(|s| s.as_ref().map(|s| s.settings.close_to_tray)).unwrap_or(false);
                     if to_tray { if let Err(e) = conceal(app) { warn(app, format!("无法隐藏窗口：{e}")); } } else { request_quit(app); }
                 },
-                WindowEvent::Moved(_) => defer_geometry_save(app),
+                WindowEvent::Moved(_) => { capture_geometry(app); defer_geometry_save(app); },
                 WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
                     refresh_window_boundary(app);
+                    capture_geometry(app);
                     defer_geometry_save(app);
                 },
                 _ => {},
             }
         })
-        .invoke_handler(tauri::generate_handler![load_state,save_state,import_state,export_state,import_from_file,export_to_file,update_settings,show_main,hide_main,window_minimize,window_toggle_maximize,window_close,window_is_maximized,quit_app,ai_get_config,ai_save_config,test_ai_config,ai_chat,preview_reminder_sound,window_toggle_devtools])
+        .invoke_handler(tauri::generate_handler![load_state,save_state,import_state,export_state,import_from_file,export_to_file,update_settings,config_sync,show_main,hide_main,window_minimize,window_toggle_maximize,window_close,window_is_maximized,quit_app,ai_get_config,ai_save_config,test_ai_config,ai_chat,preview_reminder_sound,window_toggle_devtools])
         .run(tauri::generate_context!())
-        .expect("拾序启动失败：请检查系统 WebView 与桌面环境。");
+        .expect("TODO清单启动失败：请检查系统 WebView 与桌面环境。");
 }

@@ -1,0 +1,11 @@
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const result = spawnSync("cargo", ["build", "--release", "--locked", "--no-default-features", "--bin", "shixu-config-sync"], { cwd: path.join(root, "src-tauri"), stdio: "inherit", shell: false });
+if (result.status !== 0) process.exit(result.status || 1);
+const executable = `shixu-config-sync${process.platform === "win32" ? ".exe" : ""}`;
+const target = process.env.CARGO_TARGET_DIR ? path.resolve(root, "src-tauri", process.env.CARGO_TARGET_DIR) : path.join(root, "src-tauri", "target");
+mkdirSync(path.join(root, "electron", "native"), { recursive: true });
+copyFileSync(path.join(target, "release", executable), path.join(root, "electron", "native", executable));

@@ -9,6 +9,7 @@ const INVOKE_CHANNELS = new Set([
   "import_from_file",
   "export_to_file",
   "update_settings",
+  "config_sync",
   "preview_reminder_sound",
   "show_main",
   "hide_main",
@@ -24,7 +25,7 @@ const INVOKE_CHANNELS = new Set([
   "quit_app",
 ]);
 
-const EVENT_CHANNELS = new Set(["new-task", "quit-requested", "native-warning", "reminder", "state-changed"]);
+const EVENT_CHANNELS = new Set(["new-task", "quit-requested", "native-warning", "reminder", "state-changed", "settings-changed"]);
 
 contextBridge.exposeInMainWorld("electronAPI", {
   invoke: (command, args) => {

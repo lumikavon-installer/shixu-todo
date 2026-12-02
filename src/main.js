@@ -19,6 +19,7 @@ import {
   clone,
 } from "./model.js";
 import { Persistence, DEFAULT_SETTINGS, downloadJSON } from "./storage.js";
+import { installConfigSync } from "./config-sync.js";
 import { completionStats, calendarCompletionStats } from "./statistics.js";
 import { prepareAiActions, aiContext } from "./ai-actions.js";
 import { createAiCompanion } from "./ai-companion.js";
@@ -72,6 +73,7 @@ const $ = (id) => document.getElementById(id),
     );
 
 const persistence = new Persistence();
+const refreshConfigSync = installConfigSync(persistence);
 let state = makeEmpty(),
   settings = { ...DEFAULT_SETTINGS },
   runtime = { warnings: [], trayAvailable: false, shortcutRegistered: false },
@@ -286,7 +288,7 @@ function renderTasks() {
   if (!html)
     html = `<div class="empty">${icon(isDoneView ? "complete" : "leaf")}<h3>${priorityFilter === "high" ? "这里没有高优先级任务" : isDoneView ? "完成的小事，会留在这里" : view === "upcoming" ? "接下来的日子，还留着空白" : "这份清单，轻轻松松"}</h3><p>${priorityFilter === "high" ? "切换到「全部」，看看其他任务。" : isDoneView ? "勾选一项任务，记录就会自动出现。" : "记下一件想做的事，或享受此刻的留白。"}</p></div>`;
   if (!isDoneView && completed.length)
-    html += `<button class="completed-toggle" data-completed-toggle="true" aria-expanded="${showCompleted}" data-od-id="completed-disclosure">${icon(showCompleted ? "down" : "chevron")}已完成<span class="num">${completed.length}</span></button>${showCompleted ? completed.map(taskHTML).join("") : ""}`;
+    html += `<button class="completed-toggle" data-completed-toggle="true" aria-expanded="${showCompleted}" data-od-id="completed-disclosure">${icon(showCompleted ? "down" : "chevron")}已完成<span class="num">${completed.length}</span></button>${showCompleted ? `<div class="task-group">${completed.map(taskHTML).join("")}</div>` : ""}`;
   $("taskList").innerHTML = html;
   $("addInline").hidden = isDoneView;
   $("contextNote").innerHTML =
@@ -712,7 +714,8 @@ async function requestClose(dialog) {
 }
 function openSettings(panel = "general") {
   if (!ready || busy) return;
-  panel = panel === "ai" ? "ai" : "general";
+  if (typeof panel !== "string") panel = "general";
+  panel = panel === "ai" || panel === "sync" ? panel : "general";
   if ($("settingsDialog").open) { void selectSettingsPanel(panel); return; }
   settingsGeneration++;
   aiFormLoaded = false;
@@ -749,6 +752,7 @@ function openSettings(panel = "general") {
   $("clearDemo").hidden = !state.sample;
   settingsSnapshot = JSON.stringify(settingsValues());
   $("settingsDialog").showModal();
+  void refreshConfigSync();
   void selectSettingsPanel(panel);
 }
 function hasBackup() {
@@ -875,11 +879,12 @@ async function ensureTextEditor() {
   return textLoading;
 }
 async function switchTaskMode(mode) {
-  if (mode === "list" && textEditor?.isDirty() && !(await textEditor.flush())) {
+  if (mode !== "text" && textEditor?.isDirty() && !(await textEditor.flush())) {
     toast("文本尚未保存，请先修复格式或重新读取清单。"); return;
   }
   const enteringText = taskViewMode !== "text" && mode === "text";
   taskViewMode = mode;
+  try { localStorage.setItem("shixu-task-view-v1", mode); } catch {}
   if (mode === "text") { const editor = await ensureTextEditor(); if (editor && enteringText) editor.reset(scopeTasks(), textMeta()); }
   renderFeatures();
 }
@@ -893,7 +898,9 @@ function renderFeatures() {
   $("newTask").hidden = view === "statistics";
   $("newTask").innerHTML = icon("plus") + (view === "schedule" ? "新建日程" : "新建任务");
   $("listView").setAttribute("aria-pressed", String(taskViewMode === "list"));
+  $("gridView").setAttribute("aria-pressed", String(taskViewMode === "grid"));
   $("textView").setAttribute("aria-pressed", String(taskViewMode === "text"));
+  $("taskList").classList.toggle("grid-view", taskViewMode === "grid");
   if (isTaskView && taskViewMode === "text") {
     if (textEditor && !textSaving) textEditor.refresh(scopeTasks(), textMeta());
     else void ensureTextEditor();
@@ -992,12 +999,12 @@ function renderAiConfigStatus() {
   for (const tab of document.querySelectorAll("[data-settings-tab]")) tab.disabled = aiConfigSaving || aiConfigTesting;
 }
 async function selectSettingsPanel(panel) {
-  for (const name of ["general", "ai"]) {
-    const active = name === panel;
-    const tab = $(name === "ai" ? "settingsAiTab" : "settingsGeneralTab");
+  for (const tab of document.querySelectorAll("[data-settings-tab]")) {
+    const active = tab.dataset.settingsTab === panel;
     tab.setAttribute("aria-selected", String(active)); tab.tabIndex = active ? 0 : -1;
-    $(name === "ai" ? "settingsAiPanel" : "settingsGeneralPanel").hidden = !active;
+    $(tab.getAttribute("aria-controls")).hidden = !active;
   }
+  $("settingsForm").hidden = panel === "ai";
   if (panel !== "ai" || aiFormLoaded || aiConfigLoading || aiConfigDirty()) return;
   if (!persistence.native) {
     $("aiConfigError").textContent = "请在桌面版中配置本机 OpenAI Compatible 接口。";
@@ -1162,11 +1169,13 @@ $("searchTrigger").addEventListener("click", openSearch);
 $("searchInput").addEventListener("input", renderSearch);
 $("helpButton").addEventListener("click", () => $("helpDialog").showModal());
 $("settingsButton").addEventListener("click", openSettings);
+$("mainConfigSync").addEventListener("click", () => openSettings("sync"));
 $("calendarButton").addEventListener("click", () =>
   $("calendarDialog").showModal(),
 );
 $("seeUpcoming").addEventListener("click", () => setView("upcoming"));
 $("listView").addEventListener("click", () => void switchTaskMode("list"));
+$("gridView").addEventListener("click", () => void switchTaskMode("grid"));
 $("textView").addEventListener("click", () => void switchTaskMode("text"));
 $("repairText").addEventListener("click", () => textEditor?.repair());
 $("discardText").addEventListener("click", async () => {
@@ -1218,8 +1227,10 @@ for (const tab of document.querySelectorAll("[data-settings-tab]")) {
   tab.addEventListener("keydown", event => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const panel = event.key === "Home" ? "general" : event.key === "End" ? "ai" : tab.dataset.settingsTab === "ai" ? "general" : "ai";
-    void selectSettingsPanel(panel); $(panel === "ai" ? "settingsAiTab" : "settingsGeneralTab").focus();
+    const tabs = [...document.querySelectorAll("[data-settings-tab]")];
+    const index = tabs.indexOf(tab);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    void selectSettingsPanel(tabs[next].dataset.settingsTab); tabs[next].focus();
   });
 }
 $("testAiConfig").addEventListener("click", async () => {
@@ -1459,6 +1470,8 @@ $("settingsForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!persistence.native || busy) return;
   const next = settingsValues();
+  const baseline = JSON.parse(settingsSnapshot || "{}");
+  for (const key of Object.keys(next)) if (next[key] === baseline[key]) next[key] = settings[key];
   if (!next.globalShortcut) {
     $("settingsError").textContent = "请填写带修饰键的快捷键，例如 Alt+M。";
     $("settingsError").hidden = false;
@@ -1727,6 +1740,7 @@ let quitRequested = false;
 let maximized = false;
 function renderWindowControls() {
   document.body.classList.toggle("is-native", persistence.native);
+  document.body.classList.toggle("is-electron", Boolean(window.electronAPI));
   $("windowControls").classList.toggle("is-native", persistence.native);
   $("windowControls").hidden = !persistence.native;
   document.body.classList.toggle("is-maximized", persistence.native && maximized);
@@ -1760,19 +1774,16 @@ $("winToggleMax").addEventListener("click", async () => {
     toast(messageOf(error));
   }
 });
+document.querySelector(".topbar").addEventListener("dblclick", (event) => {
+  // Draggable Electron regions are handled by the OS; the breadcrumb is a
+  // non-draggable hit target so that its double-click can reach the renderer.
+  if (!window.electronAPI || event.button !== 0 || !event.target.closest(".breadcrumb") || event.target.closest("button, input, select, textarea, a")) return;
+  event.preventDefault();
+  $("winToggleMax").click();
+});
 $("winClose").addEventListener("click", () => {
   if (persistence.native)
     persistence.invoke("window_close").catch((e) => toast(messageOf(e)));
-});
-document.querySelector(".topbar").addEventListener("dblclick", async (e) => {
-  if (!persistence.native) return;
-  if (e.target.closest("button,input,select,textarea")) return;
-  try {
-    await persistence.invoke("window_toggle_maximize");
-    await refreshMaximized();
-  } catch (error) {
-    toast(messageOf(error));
-  }
 });
 async function handleQuit() {
   if (quitRequested) return;
@@ -1811,6 +1822,14 @@ function refreshNativeState() {
     const next = ensureDefaultProject(loaded.state || makeEmpty());
     persistence.acceptNative(loaded);
     runtime = loaded.runtime;
+    const settingsDirty = $("settingsDialog").open && settingsSnapshot !== JSON.stringify(settingsValues());
+    settings = { ...DEFAULT_SETTINGS, ...loaded.settings };
+    if ($("settingsDialog").open && !settingsDirty) {
+      for (const key of ["globalShortcut", "reminderSound"]) $(key).value = settings[key];
+      for (const key of ["closeToTray", "startAtLogin", "silentStart", "reminderSoundEnabled"]) $(key).checked = settings[key];
+      settingsSnapshot = JSON.stringify(settingsValues());
+      renderReminderSoundControls();
+    }
     const changed = JSON.stringify(next) !== JSON.stringify(state);
     if (changed) {
       state = next;
@@ -1850,6 +1869,10 @@ export async function boot() {
     loadError = `无法读取本地记录，原始文件不会被覆盖。${messageOf(error)}`;
   }
   view = readLastNavigation(state.projects);
+  try {
+    const savedMode = localStorage.getItem("shixu-task-view-v1");
+    if (["list", "grid", "text"].includes(savedMode)) taskViewMode = savedMode;
+  } catch {}
   ready = true;
   render();
   $("sidebarScroll").querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: "nearest" });
@@ -1875,8 +1898,9 @@ export async function boot() {
       });
       await persistence.listen("quit-requested", handleQuit);
       await persistence.listen("state-changed", () => void refreshNativeState());
+      await persistence.listen("settings-changed", () => void refreshNativeState());
       // Catch changes that arrived between initial loading and event subscription.
-      if (window.electronAPI) void refreshNativeState();
+      void refreshNativeState();
       await persistence.listen("reminder", event => {
         const reminder = event.payload || {};
         toast(`${reminder.kind === "schedule" ? "日程" : "待办"}提醒：${reminder.title || "时间到了"}`);
