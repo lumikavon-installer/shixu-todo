@@ -1,7 +1,7 @@
 [package]
 name = "shixu-todo"
 default-run = "shixu-todo"
-version = "0.0.2"
+version = "0.0.3"
 description = "TODO清单 · 轻轻记下，慢慢完成"
 authors = ["Shixu"]
 edition = "2021"

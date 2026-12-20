@@ -2,6 +2,7 @@ node_modules/
 electron/native/
 dist/
 src-tauri/target/
+/vendor/ai-config-sync/target/
 *.log
 playwright-report/
 test-results/
@@ -10,6 +11,7 @@ test-results/
 .env.*
 *.sqlite*
 release/
+/release-final/
 evidence/
 .commandcode/
 .skill-maker-runs/
